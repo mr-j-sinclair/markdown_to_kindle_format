@@ -2101,6 +2101,58 @@
         "Sirach 5 appears truncated: the chapter ends at verse 15 before Sirach 6 begins.",
         "Croydon weather unavailable (Open-Meteo forecast: HTTPError 429)."
       ]
+    },
+    "2026-11-30": {
+      "ai_search_actions": {},
+      "ai_sources": [],
+      "ai_theme": "Frameworks and patterns",
+      "ai_topic": null,
+      "at": "2026-11-29T11:06:21+00:00",
+      "break": null,
+      "country": "SSD",
+      "country_fact": "hdi",
+      "country_fact_compared": [
+        true,
+        ""
+      ],
+      "country_fact_search_actions": {
+        "search": 1
+      },
+      "country_fact_sources": {
+        "Jamaica": {
+          "model_attribution": "The table lists Jamaica’s HDI value as 0.720 for 2023.",
+          "org": "UNDP",
+          "tier": 1,
+          "unit_note": "Human Development Index for the whole country, on a 0–1 scale.",
+          "url": "https://hdr.undp.org/sites/default/files/2025_HDR/HDR25_Statistical_Annex_HDI_Table.pdf",
+          "via": "search"
+        },
+        "UK": {
+          "model_attribution": "The table lists the United Kingdom’s HDI value as 0.946 for 2023.",
+          "org": "UNDP",
+          "tier": 1,
+          "unit_note": "Human Development Index for the whole country, on a 0–1 scale.",
+          "url": "https://hdr.undp.org/sites/default/files/2025_HDR/HDR25_Statistical_Annex_HDI_Trends_Table.pdf",
+          "via": "search"
+        }
+      },
+      "research_title": "Supply chain",
+      "reviewer_disagreements": [
+        {
+          "note": "South Sudan is generally classified in Eastern Africa, not Middle Africa.",
+          "section": "flag",
+          "url": "https://unstats.un.org/unsd/methodology/m49/"
+        }
+      ],
+      "sunday_reading": null,
+      "thameslink_search_actions": {
+        "search": 1
+      },
+      "thameslink_status": "disruption",
+      "warnings": [
+        "AI Engineering is unavailable; its writer failed twice because no selected source matched the search tool's URLs.",
+        "AI Engineering writer (call B) failed twice (no selected source matched the search tool's URLs)."
+      ]
     }
   }
 }
