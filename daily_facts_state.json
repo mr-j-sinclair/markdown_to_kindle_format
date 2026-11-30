@@ -2153,6 +2153,61 @@
         "AI Engineering is unavailable; its writer failed twice because no selected source matched the search tool's URLs.",
         "AI Engineering writer (call B) failed twice (no selected source matched the search tool's URLs)."
       ]
+    },
+    "2026-12-01": {
+      "ai_search_actions": {
+        "search": 1
+      },
+      "ai_sources": [
+        {
+          "model_attribution": "Defines checkpoints as saved graph-state snapshots and threads as sequences of checkpoints.",
+          "url": "https://langchain-ai.github.io/langgraph/reference/checkpoints/"
+        },
+        {
+          "model_attribution": "Explains resuming from an earlier checkpoint with modified state to explore an alternate path, and notes that later nodes, including tool calls, execute again.",
+          "url": "https://langchaindocs.sitemirror.store/oss/python/langgraph/use-time-travel/"
+        }
+      ],
+      "ai_theme": "AI memory and agent state",
+      "ai_topic": "Forking Agent State from Checkpoints",
+      "at": "2026-11-30T12:27:28+00:00",
+      "break": null,
+      "country": "SLV",
+      "country_fact": "under-five-mortality",
+      "country_fact_compared": [
+        true,
+        ""
+      ],
+      "country_fact_search_actions": {
+        "open_page": 1,
+        "search": 1
+      },
+      "country_fact_sources": {
+        "Jamaica": {
+          "model_attribution": "The Jamaica trend table gives an under-five mortality rate of 17.8 in 2024.",
+          "org": "UNICEF",
+          "tier": 1,
+          "unit_note": "Under-five deaths per 1,000 live births",
+          "url": "https://data.unicef.org/country/jam/",
+          "via": "search"
+        },
+        "UK": {
+          "model_attribution": "The UK trend table gives an under-five mortality rate of 4.7 in 2024.",
+          "org": "UNICEF",
+          "tier": 1,
+          "unit_note": "Under-five deaths per 1,000 live births",
+          "url": "https://data.unicef.org/country/gbr/",
+          "via": "search"
+        }
+      },
+      "research_title": "Peace of Westphalia",
+      "reviewer_disagreements": [],
+      "sunday_reading": null,
+      "thameslink_search_actions": {
+        "search": 1
+      },
+      "thameslink_status": "disruption",
+      "warnings": []
     }
   }
 }
