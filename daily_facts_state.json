@@ -2208,6 +2208,47 @@
       },
       "thameslink_status": "disruption",
       "warnings": []
+    },
+    "2026-12-02": {
+      "ai_search_actions": {},
+      "ai_sources": [],
+      "ai_theme": "Human-in-the-loop systems",
+      "ai_topic": null,
+      "at": "2026-12-01T04:17:53+00:00",
+      "break": null,
+      "country": "HTI",
+      "country_fact": "doctors",
+      "country_fact_compared": [
+        true,
+        ""
+      ],
+      "country_fact_search_actions": {},
+      "country_fact_sources": {
+        "Jamaica": {
+          "org": "WHO",
+          "url": "https://www.who.int/data/gho/data/indicators/indicator-details/GHO/medical-doctors-(per-10-000-population)",
+          "via": "api"
+        },
+        "UK": {
+          "org": "WHO",
+          "url": "https://www.who.int/data/gho/data/indicators/indicator-details/GHO/medical-doctors-(per-10-000-population)",
+          "via": "api"
+        }
+      },
+      "research_title": "Planned obsolescence",
+      "reviewer_disagreements": [],
+      "sunday_reading": null,
+      "thameslink_search_actions": {},
+      "thameslink_status": null,
+      "warnings": [
+        "Weather writer (call E) failed twice (RateLimitError 429).",
+        "Thameslink check (call F) failed twice (RateLimitError 429).",
+        "Prose writer (call A) failed twice (RateLimitError 429).",
+        "AI Engineering writer (call B) failed twice (RateLimitError 429).",
+        "Land area comparison (call D) failed twice (RateLimitError 429).",
+        "UK vs Jamaica writer failed twice (RateLimitError 429).",
+        "Run check (call C) failed twice (RateLimitError 429)."
+      ]
     }
   }
 }
