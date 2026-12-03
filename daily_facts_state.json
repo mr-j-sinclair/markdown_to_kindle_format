@@ -2249,6 +2249,55 @@
         "UK vs Jamaica writer failed twice (RateLimitError 429).",
         "Run check (call C) failed twice (RateLimitError 429)."
       ]
+    },
+    "2026-12-04": {
+      "ai_search_actions": {
+        "search": 1
+      },
+      "ai_sources": [
+        {
+          "model_attribution": "Describes using deterministic static-analysis and test-execution feedback inside an agent loop, so the agent can use validator results while producing a patch.",
+          "url": "https://arxiv.org/pdf/2507.18755#page=6"
+        },
+        {
+          "model_attribution": "Explains that agents act over multiple turns, modify state, and should be evaluated in multi-turn environments rather than only by single-turn responses.",
+          "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+        }
+      ],
+      "ai_theme": "Agentic loops and planning",
+      "ai_topic": "Verification-Driven Agent Loops",
+      "at": "2026-12-03T01:11:14+00:00",
+      "break": null,
+      "country": "VNM",
+      "country_fact": "obesity",
+      "country_fact_compared": [
+        true,
+        ""
+      ],
+      "country_fact_search_actions": {},
+      "country_fact_sources": {
+        "Jamaica": {
+          "org": "WHO",
+          "url": "https://www.who.int/data/gho/data/indicators/indicator-details/GHO/prevalence-of-obesity-among-adults-bmi-=-30-(age-standardized-estimate)-(-)",
+          "via": "api"
+        },
+        "UK": {
+          "org": "WHO",
+          "url": "https://www.who.int/data/gho/data/indicators/indicator-details/GHO/prevalence-of-obesity-among-adults-bmi-=-30-(age-standardized-estimate)-(-)",
+          "via": "api"
+        }
+      },
+      "research_title": "Gift economy",
+      "reviewer_disagreements": [],
+      "sunday_reading": null,
+      "thameslink_search_actions": {
+        "search": 2
+      },
+      "thameslink_status": "disruption",
+      "warnings": [
+        "Croydon weather forecast is unavailable; the weather section refers readers to a run check that is not included in the document.",
+        "Croydon weather unavailable (Open-Meteo forecast: URLError)."
+      ]
     }
   }
 }
