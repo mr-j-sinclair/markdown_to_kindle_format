@@ -2850,6 +2850,15 @@ class WorkflowTests(unittest.TestCase):
     def test_graphviz_installed_for_the_sunday_diagram(self):
         self.assertIn("apt-get install -y -q graphviz", self.text)
 
+    def test_date_input_reaches_both_steps_via_env(self):
+        # Manual backfill of a missed day (2026-12-03). The input goes through
+        # env, never ${{ inputs.date }} inside a run script (shell injection).
+        self.assertRegex(self.text, r'(?m)^      date:\n\s+description: .*\n\s+type: string$')
+        self.assertEqual(self.text.count("TARGET_DATE: ${{ inputs.date }}"), 2)
+        self.assertEqual(self.text.count('args+=(--date "$TARGET_DATE")'), 2)
+        self.assertEqual(self.text.count('python daily_facts.py "${args[@]}"'), 2)
+        self.assertEqual(self.text.count("${{ inputs.date }}"), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

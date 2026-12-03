@@ -362,8 +362,10 @@ GitHub runs it hours late. GitHub's scheduler is best-effort (runs can be
 hours late or skipped), so the backups make a missed day less likely; once
 delivery is recorded they exit as "already sent". A run that starts after
 London midnight targets the following day; with the 17:50 last slot that
-only happens if GitHub delays it by more than about 6 hours. Backfill a
-missed date locally with `--date`.
+only happens if GitHub delays it by more than about 6 hours (as on
+2026-12-03, when the delayed run sent 2026-12-04 instead). Backfill a
+missed date with Run workflow and the `date` input (see Manual runs), or
+locally with `--date`.
 
 Under the title is a date line ("Today is Tuesday 13th October 2026."). It
 has six sections: Weather in Croydon, Trains, Flag of the Day, Research
@@ -550,8 +552,12 @@ cron 02:50 (+ backups 04:50 .. 17:50; no-op once sent)
   it is hit, the model calls fail, and the document is still sent with the
   code-built facts and those sections marked unavailable.
 - **Manual runs:** in Actions -> "Daily Facts to Kindle" -> Run workflow.
-  Tick `preview` to build tomorrow's EPUB as a downloadable artifact without
-  sending it or touching state.
+  Tick `preview` to build the EPUB as a downloadable artifact without
+  sending it or touching state. Set `date` (YYYY-MM-DD) to build or send
+  that day instead of tomorrow, e.g. to backfill a missed day. Sending a
+  date already recorded as sent exits as "already sent" (preview still
+  builds it). From the terminal:
+  `gh workflow run daily_facts.yml -f date=2026-12-03`.
 - **Force a resend:** delete the date from `daily_facts_state.json` on the
   `daily-facts-state` branch, then run the workflow.
 - **Local use:**

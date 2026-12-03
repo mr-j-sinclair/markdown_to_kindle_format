@@ -16,16 +16,21 @@ on:
     # once delivery is recorded the backups are no-ops. The last slot, 17:50,
     # keeps a delay of up to ~6 hours on the same London date, so the target
     # stays tomorrow; a run delayed past London midnight would target the day
-    # after (backfill a missed date locally with --date).
+    # after (backfill a missed date with Run workflow -> date, or locally
+    # with --date).
     # Not on the hour: GitHub delays top-of-the-hour schedules most.
     - cron: "50 2,4,6,9,13,17 * * *"
       timezone: "Europe/London"
   workflow_dispatch:
     inputs:
       preview:
-        description: "Only build tomorrow's EPUB (no send, no state change)"
+        description: "Only build the EPUB (no send, no state change)"
         type: boolean
         default: false
+      date:
+        description: "Target date YYYY-MM-DD (empty = London tomorrow; use to backfill a missed day)"
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -70,15 +75,26 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Preview today's document
+      - name: Preview the document
         if: ${{ inputs.preview }}
-        run: python daily_facts.py --preview
-
-      - name: Deliver today's document
-        if: ${{ !inputs.preview }}
+        env:
+          TARGET_DATE: ${{ inputs.date }}
         run: |
+          args=(--preview)
+          if [ -n "$TARGET_DATE" ]; then args+=(--date "$TARGET_DATE"); fi
+          python daily_facts.py "${args[@]}"
+
+      - name: Deliver the document
+        if: ${{ !inputs.preview }}
+        env:
+          # Passed via env, not interpolated into the script, so the input
+          # can't inject shell. Empty on scheduled runs (= London tomorrow).
+          TARGET_DATE: ${{ inputs.date }}
+        run: |
+          args=(--state state/daily_facts_state.json)
+          if [ -n "$TARGET_DATE" ]; then args+=(--date "$TARGET_DATE"); fi
           rc=0
-          python daily_facts.py --state state/daily_facts_state.json || rc=$?
+          python daily_facts.py "${args[@]}" || rc=$?
           if [ "$rc" -eq 10 ]; then exit 0; fi
           if [ "$rc" -ne 0 ]; then exit "$rc"; fi
           git -C state config user.name "github-actions[bot]"
