@@ -48,6 +48,10 @@
 
 ## Diagrams and verification
 
+- When authoring a teaching document, choose the visual before writing the surrounding explanation. Use a supported `flowchart TD` for narrow-page workflows, with one component and one short action or result per box. If the renderer makes a wide diagram hard to read, split it into focused panels.
+- Render browser widgets and custom diagrams to PNG for Kindle. Keep generated figures beside the Markdown input or in an asset subfolder, and use relative image paths. Put each visual beside a short caption and the worked example it supports.
+- Preview the document with `--no-send-to-kindle`. Check that each planned figure is embedded, captions and lists render correctly, and labels and arrows remain readable at Kindle page width in grayscale. Fix missing-image warnings for authored figures before delivery. Break wide comparisons into smaller tables or nested bullets.
+
 - Codex owns preparation and rendering. When Claude verification is requested, use a bounded read-only Claude review of the prepared source and preview; avoid delegating the entire job plus nested reviewers. Follow `.agents/skills/kindle-prep/references/claude-review.md` for the known CLI invocation and permission lessons.
 
 - Every ASCII flow/box/tree diagram longer than six lines, including in chat exports, must become a supported Mermaid diagram with verbatim labels. Prefer Mermaid for smaller box trees too.
