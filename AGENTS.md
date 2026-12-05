@@ -65,7 +65,7 @@
 - Runtime/source/dependency changes warrant a converted summary document with sending disabled; instruction-only changes need a chat reply.
 - Automation state stays on its own branch: `ntiy-state` or `daily-facts-state`, never `main`. NTIY keeps episode wording verbatim; Daily Facts prose must be grounded in supplied/search evidence, with code-owned numbers/tables/years and validated links.
 
-## Kindle delivery permissions and Keychain access (verified 2026-10-19)
+## Kindle delivery permissions and Keychain access (verified 2026-12-03)
 
 - **Requested Kindle work:**
     - Complete delivery through the existing backend and configured destination without asking again whether to send. This does not authorize unrelated messages or recipients.
@@ -79,6 +79,10 @@
 - **Delivery and receipts:**
     - For ordinary converter deliveries, use the direct approved converter invocation. Avoid shell wrappers, environment assignments, or altered command prefixes that may prevent approval matching.
     - Email summaries retain their helper's persistent receipt and locking protocol. Obtain permission for the helper itself when needed; do not replace it with an untracked auto-send merely because the converter has approval.
+    - Pass the helper directly as `.venv/bin/python3 /Users/sinclairmacbook/.agents/skills/email-summary-to-kindle/scripts/email_workflow.py deliver <absolute-job.json> --attachments-complete` with this repository as the working directory. Use the relative interpreter, absolute helper path and literal `deliver` subcommand. Keep inline environment assignments and wrappers out of the delivery command so its arguments match the rule.
+    - Start with the direct commands under the session's current permissions. On sandboxed sessions, diagnose the exact argv with `codex execpolicy check --rules ~/.codex/rules/default.rules -- <command and arguments>`. A successful standalone lookup is command-specific. A Keychain error alone does not establish a rule miss.
+    - The December 2026 failure involved helper approvals pinned to old job files. A user-managed rule scoped to the interpreter, the absolute helper path and `deliver` covers future jobs. See [Claude's Keychain notes](docs/how_claude_code_accesses_keychain.md) for the exact rule and its scope. Rule files are loaded at startup. Verify that the session's managed policy honors the rule before depending on it.
+    - The helper calls SMTP from its own process after converting with sending disabled. If the attempt leaves a `sending` receipt, preserve it and reconcile the failure before retrying. A confirmed Keychain lookup failure before the SMTP connection is evidence that submission did not occur. For a user-directed retry, archive the prior receipt under the job lock before starting a new transaction.
     - Check receipts before sending. Never automatically retry an uncertain SMTP outcome or resend an accepted document to finish cleanup.
 - **Separate filesystem permission:**
     - Successful Keychain lookup and Gmail acceptance do not grant permission to delete Desktop emails. On 2026-10-19, all three exact-source cleanup attempts were denied independently of successful delivery.
