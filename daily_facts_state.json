@@ -2344,6 +2344,43 @@
       },
       "thameslink_status": "disruption",
       "warnings": []
+    },
+    "2026-12-06": {
+      "ai_search_actions": {},
+      "ai_sources": [],
+      "ai_theme": null,
+      "ai_topic": null,
+      "at": "2026-12-05T00:16:49+00:00",
+      "break": null,
+      "country": "SRB",
+      "country_fact": "gdp-per-person",
+      "country_fact_compared": [
+        true,
+        ""
+      ],
+      "country_fact_search_actions": {},
+      "country_fact_sources": {
+        "Jamaica": {
+          "org": "World Bank",
+          "url": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD?locations=JM",
+          "via": "api"
+        },
+        "UK": {
+          "org": "World Bank",
+          "url": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD?locations=GB",
+          "via": "api"
+        }
+      },
+      "research_title": "Circadian rhythm",
+      "reviewer_disagreements": [],
+      "sunday_reading": "Sirach 7–8",
+      "thameslink_search_actions": {
+        "search": 1
+      },
+      "thameslink_status": "disruption",
+      "warnings": [
+        "Sirach 7:36 appears altered: the World English Bible reads “In all your works, remember your end,” not “In all your words, remember eternity.”"
+      ]
     }
   }
 }
