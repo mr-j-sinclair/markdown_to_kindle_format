@@ -6,6 +6,11 @@
 - When preparing source Markdown, change only structures required for correct rendering, such as list markers, blank-line separation, oversized ASCII diagrams, and header-date formats. Anything else is scope creep. The only content exceptions are those a skill explicitly lists (email-chrome omission, mojibake repair when both MIME parts agree, clearly labelled authored notes).
 - Do not alter spelling, grammar, wording, or phrasing unless explicitly requested; if correct rendering would require changing the author's wording, treat that as a converter bug and fix the heuristic instead.
 
+## Authored documents are visual-first
+
+- Documents Claude writes (summaries, explainers, write-ups, notes) follow `kindle-doc-prep` → "Visual toolkit": per section, choose the simplest visual for what the reader must grasp (card-flow Mermaid, table, generated PNG, sourced image), then cut the prose it replaces. Walls of bullets are a defect.
+- Reproduced sources (articles, emails, posts, chat exports) stay as the fidelity contract above says: no new explanatory visuals; keep their own images and diagrams (redrawing an oversized ASCII diagram as Mermaid is still required). An authored overview goes after any required summary notice and source link.
+
 ## Preparation procedures
 
 Before preparing or modifying any document content for this pipeline — normalizing lists, redrawing a diagram, ingesting an email, structuring a linked post/article, or any other Markdown-prep judgment call — invoke the `kindle-doc-prep` Skill first. Do not rely on it auto-triggering; call it explicitly at the start of that work.

@@ -1,6 +1,6 @@
 ---
 name: kindle-doc-prep
-description: Markdown-preparation procedures for this repo's (markdown_to_kindle_format) md_to_kindle.py -> EPUB/Kindle pipeline -- ordered-list edge cases, label-plus-explanation bullet splitting, the six-line ASCII-diagram-to-Mermaid threshold and supported Mermaid subset, image/video capture fallbacks, email (.eml) parsing and attachment handling, and the linked social-post/article two-section structure. CLAUDE.md requires invoking this explicitly before any Markdown-prep judgment call -- restructuring a list, converting a diagram, ingesting an email, embedding an image/video frame, or structuring a post that links to an article. For church service/notices documents, also invoke order-of-service afterward. Always invoke this when working in or on behalf of the markdown_to_kindle_format project for that kind of content prep.
+description: Markdown-preparation procedures for this repo's (markdown_to_kindle_format) md_to_kindle.py -> EPUB/Kindle pipeline -- ordered-list edge cases, label-plus-explanation bullet splitting, the six-line ASCII-diagram-to-Mermaid threshold and supported Mermaid subset, the visual toolkit for documents Claude authors (card-flow diagrams, tables, generated PNGs), image/video capture fallbacks, email (.eml) parsing and attachment handling, and the linked social-post/article two-section structure. CLAUDE.md requires invoking this explicitly before any Markdown-prep judgment call -- restructuring a list, converting a diagram, ingesting an email, embedding an image/video frame, or structuring a post that links to an article. For church service/notices documents, also invoke order-of-service afterward. Always invoke this when working in or on behalf of the markdown_to_kindle_format project for that kind of content prep.
 ---
 
 # Kindle document preparation
@@ -78,6 +78,62 @@ nested bullet. Other label-plus-explanation forms must be split by hand:
   check of its general shape and conceptual completeness. Snapshot the
   file to the scratchpad before the first edit, and follow `CLAUDE.md` →
   "Verification" → "Sub-agent checks".
+
+## Visual toolkit (authored documents)
+
+Documents Claude writes (not reproduced sources) are visual-first: see
+the global "Visual-first documents" rule, summarised here for cloud
+sessions that can't read it. For each section, name what the reader must
+grasp, draw the simplest visual for it, then cut the prose it replaces.
+Reproduced text gets no new explanatory visuals; its own images and
+diagrams are kept, and redrawn only as "Diagrams" above requires
+(`CLAUDE.md` fidelity contract).
+
+- **Card flow** for any sequence of stages (tested 2026-12-05; renders as
+  a vertical stack of cards that suits the portrait Kindle page):
+
+  ```mermaid
+  flowchart TD
+      A["Claude Code Cloud<br>Writes the Markdown"]
+      B["GitHub Actions<br>Converts it to EPUB"]
+      C["Kindle<br>Receives the document"]
+      A --> B
+      B --> C
+  ```
+
+    - One node per stage: a 1–3 word title, `<br>`, a one-line "what
+      happens". Up to about seven nodes; split longer flows by section.
+    - Before → after: a paragraph such as "the session writes the file,
+      Actions converts it, Gmail emails it…" becomes the flow plus at most
+      one bullet per stage for what the card can't say.
+- **What renders here** (subsets; parser rules in "Diagrams" above):
+  `flowchart`/`graph` (incl. `subgraph`s), `stateDiagram`/`-v2`, simple
+  `sequenceDiagram` (participants and messages; notes and `loop`/`alt`
+  boxes may be silently lost), `gitGraph`. Flowcharts and state diagrams
+  use one colour scheme (`classDef`/`style` ignored), so meaning must
+  never depend on colour. The exit-3 completeness check covers flowcharts
+  only, so check other types in the rendered image.
+- **Emoji in node labels** render on the Mac but may not on GitHub
+  Actions runners (`kindle_outbox`, ISLP); leave them out of labels there.
+- **Tables** for anything compared on the same attributes, and a
+  `Check | Status` table for progress or test results. Status marks render
+  as text (✓ → `[Yes]`), so a word such as "Passed" reads more cleanly.
+  Keep tables to about four columns for the Kindle's width.
+- **Generated PNGs** (matplotlib, in the venv) for numbers, maths,
+  geometry, before/after, or a cheat-sheet summary infographic. Save them
+  beside the Markdown (`inputs/<slug>_img/`, or `kindle_outbox/assets/<slug>/`)
+  and embed with normal image syntax.
+    - Kindle legibility: `figsize` about 8 inches wide, `dpi` 150–200,
+      text at 12 pt or more, labels written on the plot, not only in a
+      legend.
+    - Readable in greyscale (most Kindles): pair every colour with a label,
+      line style or marker.
+    - View each PNG with Read before converting; fix clipped or tiny text.
+- **Sourced images** from a web search are fine where someone has already
+  drawn it well: download the file, embed it locally, credit the source
+  in its caption.
+- After converting, open the EPUB's images (unzip) and check each visual
+  is legible at Kindle width.
 
 ## Automated rendering
 
