@@ -2430,6 +2430,58 @@
       "warnings": [
         "Windrush line notice refers to Monday 7–Thursday 10 November, although the digest is for 7 December; this appears stale or misdated."
       ]
+    },
+    "2026-12-08": {
+      "ai_search_actions": {
+        "search": 1
+      },
+      "ai_sources": [
+        {
+          "model_attribution": "Describes staged agent deployment from sandbox to canary to production, with each stage validating behaviour before broader exposure.",
+          "url": "https://cloud.google.com/blog/products/ai-machine-learning/a-devs-guide-to-production-ready-ai-agents"
+        },
+        {
+          "model_attribution": "Distinguishes test-case evaluation for regression testing in CI/CD from continuous online monitoring of production deployments.",
+          "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/optimize/evaluation/evaluate-agents"
+        },
+        {
+          "model_attribution": "Recommends turning observed agent failures into repeatable tests and checking traces for regressions after changes to prompts, tools or workflows.",
+          "url": "https://developers.openai.com/api/docs/guides/agent-evals?site_locale=en"
+        }
+      ],
+      "ai_theme": "Agent development lifecycle and production architecture",
+      "ai_topic": "Evaluation-Gated Canary Rollouts",
+      "at": "2026-12-07T12:14:03+00:00",
+      "break": null,
+      "country": "GMB",
+      "country_fact": "gov-debt",
+      "country_fact_compared": [
+        true,
+        ""
+      ],
+      "country_fact_search_actions": {},
+      "country_fact_sources": {
+        "Jamaica": {
+          "org": "IMF World Economic Outlook",
+          "url": "https://www.imf.org/external/datamapper/GGXWDG_NGDP@WEO/GBR/JAM",
+          "via": "api"
+        },
+        "UK": {
+          "org": "IMF World Economic Outlook",
+          "url": "https://www.imf.org/external/datamapper/GGXWDG_NGDP@WEO/GBR/JAM",
+          "via": "api"
+        }
+      },
+      "research_title": "Open-source software",
+      "reviewer_disagreements": [],
+      "sunday_reading": null,
+      "thameslink_search_actions": {
+        "search": 1
+      },
+      "thameslink_status": "disruption",
+      "warnings": [
+        "The Windrush line notice is for 7–10 November, not the document date of 8 December."
+      ]
     }
   }
 }
