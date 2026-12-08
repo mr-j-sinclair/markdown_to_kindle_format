@@ -2482,6 +2482,52 @@
       "warnings": [
         "The Windrush line notice is for 7–10 November, not the document date of 8 December."
       ]
+    },
+    "2026-12-09": {
+      "ai_search_actions": {
+        "open_page": 1,
+        "search": 1
+      },
+      "ai_sources": [
+        {
+          "model_attribution": "Describes a workflow that joins traces, human and model feedback, generated evals and HALO-ranked harness changes, with a handoff to Codex and optional human review before merge or deployment.",
+          "url": "https://developers.openai.com/cookbook/examples/agents_sdk/agent_improvement_loop"
+        }
+      ],
+      "ai_theme": "Harness engineering",
+      "ai_topic": "Trace-to-Harness Optimisation",
+      "at": "2026-12-08T03:15:04+00:00",
+      "break": null,
+      "country": "PNG",
+      "country_fact": "fertility",
+      "country_fact_compared": [
+        true,
+        ""
+      ],
+      "country_fact_search_actions": {},
+      "country_fact_sources": {
+        "Jamaica": {
+          "org": "World Bank",
+          "url": "https://data.worldbank.org/indicator/SP.DYN.TFRT.IN?locations=JM",
+          "via": "api"
+        },
+        "UK": {
+          "org": "World Bank",
+          "url": "https://data.worldbank.org/indicator/SP.DYN.TFRT.IN?locations=GB",
+          "via": "api"
+        }
+      },
+      "research_title": "Brownian motion",
+      "reviewer_disagreements": [],
+      "sunday_reading": null,
+      "thameslink_search_actions": {
+        "search": 1
+      },
+      "thameslink_status": "disruption",
+      "warnings": [
+        "Windrush line notice is dated 7–10 November, already past the digest date of 9 December.",
+        "Papua New Guinea land area conflicts: the table gives 452,860 km², while the prose gives 462,840 km²."
+      ]
     }
   }
 }
