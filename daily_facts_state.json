@@ -2528,6 +2528,65 @@
         "Windrush line notice is dated 7–10 November, already past the digest date of 9 December.",
         "Papua New Guinea land area conflicts: the table gives 452,860 km², while the prose gives 462,840 km²."
       ]
+    },
+    "2026-12-10": {
+      "ai_search_actions": {
+        "open_page": 1,
+        "search": 1
+      },
+      "ai_sources": [
+        {
+          "model_attribution": "Defines LLM routing with contextual bandit feedback, where only the selected model’s response is evaluated, and describes optimising total reward under a token-cost budget.",
+          "url": "https://aclanthology.org/anthology-files/anthology-files/pdf/findings/2025.findings-emnlp.1301.pdf#page=2"
+        },
+        {
+          "model_attribution": "Explains the cost-performance trade-off in routing and describes routing as sequential decisions that select a model based on each query.",
+          "url": "https://ijcai.org/proceedings/2026/673"
+        }
+      ],
+      "ai_theme": "Model routing and cost",
+      "ai_topic": "Bandit Feedback for Model Routing",
+      "at": "2026-12-09T02:57:32+00:00",
+      "break": null,
+      "country": "ARE",
+      "country_fact": "prison-rate",
+      "country_fact_compared": [
+        false,
+        "the UK figure covers England and Wales only"
+      ],
+      "country_fact_search_actions": {
+        "search": 1
+      },
+      "country_fact_sources": {
+        "Jamaica": {
+          "model_attribution": "The page states a prison population rate of 124 per 100,000, based on an estimated population at the end of December 2023.",
+          "org": "World Prison Brief",
+          "tier": 1,
+          "unit_note": "Prisoners, including pre-trial and remand prisoners, per 100,000 people in Jamaica.",
+          "url": "https://prisonstudies.org/country/jamaica",
+          "via": "search"
+        },
+        "UK": {
+          "model_attribution": "The page states a prison population rate of 139 per 100,000, based on an estimated population at the end of October 2026.",
+          "org": "World Prison Brief",
+          "tier": 1,
+          "unit_note": "Prisoners, including pre-trial and remand prisoners, per 100,000 people in England and Wales; rate based on October 2026 population estimate.",
+          "url": "https://prisonstudies.org/country/united-kingdom-england-wales",
+          "via": "search"
+        }
+      },
+      "research_title": "Proto-Indo-European language",
+      "reviewer_disagreements": [],
+      "sunday_reading": null,
+      "thameslink_search_actions": {
+        "search": 1
+      },
+      "thameslink_status": "disruption",
+      "warnings": [
+        "Windrush line notice lists disruption for 7–10 November, already past the document date.",
+        "Jamaica’s prison population rate is from 2023, as noted in diagnostics.",
+        "UK vs Jamaica: Jamaica's latest 'Prison population rate (UK: England and Wales)' figure is from 2023."
+      ]
     }
   }
 }
