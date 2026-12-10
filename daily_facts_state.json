@@ -2587,6 +2587,49 @@
         "Jamaica’s prison population rate is from 2023, as noted in diagnostics.",
         "UK vs Jamaica: Jamaica's latest 'Prison population rate (UK: England and Wales)' figure is from 2023."
       ]
+    },
+    "2026-12-11": {
+      "ai_search_actions": {
+        "search": 1
+      },
+      "ai_sources": [
+        {
+          "model_attribution": "Defines the tool-call histogram, inclusion of failed calls, zero reporting, and attribution across nested invocations.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-metrics.md"
+        },
+        {
+          "model_attribution": "Describes tool execution spans and their attributes, providing trace-level context for tool calls.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/execute-tool.md"
+        }
+      ],
+      "ai_theme": "Observability and tracing",
+      "ai_topic": "Count Tool Calls Per Invocation",
+      "at": "2026-12-10T17:22:44+00:00",
+      "break": null,
+      "country": "LAO",
+      "country_fact": "homicide",
+      "country_fact_compared": [
+        false,
+        ""
+      ],
+      "country_fact_search_actions": {
+        "open_page": 1,
+        "search": 2
+      },
+      "country_fact_sources": {},
+      "research_title": "Printing press",
+      "reviewer_disagreements": [],
+      "sunday_reading": null,
+      "thameslink_search_actions": {
+        "search": 1
+      },
+      "thameslink_status": "disruption",
+      "warnings": [
+        "Windrush line notice is dated 7–10 November and appears stale for this 11 December digest.",
+        "UK vs Jamaica section is unavailable; neither country's figure was found today.",
+        "UK vs Jamaica: UK's figure not available today (web search: not found).",
+        "UK vs Jamaica: Jamaica's figure not available today (web search: not found)."
+      ]
     }
   }
 }
