@@ -2630,6 +2630,53 @@
         "UK vs Jamaica: UK's figure not available today (web search: not found).",
         "UK vs Jamaica: Jamaica's figure not available today (web search: not found)."
       ]
+    },
+    "2026-12-12": {
+      "ai_search_actions": {
+        "open_page": 1,
+        "search": 1
+      },
+      "ai_sources": [
+        {
+          "model_attribution": "Explains manager-style orchestration with Agent.as_tool(), its contrast with handoffs, and when to use each.",
+          "url": "https://openai.github.io/openai-agents-python/beta/multi_agent/"
+        },
+        {
+          "model_attribution": "Describes agents as configurable building blocks and shows a customer-facing agent using specialised agents as tools.",
+          "url": "https://openai.github.io/openai-agents-python/agents/"
+        }
+      ],
+      "ai_theme": "Frameworks and patterns",
+      "ai_topic": "Specialists as Tools",
+      "at": "2026-12-11T08:43:28+00:00",
+      "break": null,
+      "country": "BLZ",
+      "country_fact": "alcohol",
+      "country_fact_compared": [
+        true,
+        ""
+      ],
+      "country_fact_search_actions": {},
+      "country_fact_sources": {
+        "Jamaica": {
+          "org": "WHO",
+          "url": "https://www.who.int/data/gho/data/indicators/indicator-details/GHO/total-(recorded-unrecorded)-alcohol-per-capita-(15-)-consumption",
+          "via": "api"
+        },
+        "UK": {
+          "org": "WHO",
+          "url": "https://www.who.int/data/gho/data/indicators/indicator-details/GHO/total-(recorded-unrecorded)-alcohol-per-capita-(15-)-consumption",
+          "via": "api"
+        }
+      },
+      "research_title": "Externality",
+      "reviewer_disagreements": [],
+      "sunday_reading": null,
+      "thameslink_search_actions": {
+        "search": 1
+      },
+      "thameslink_status": "none_found",
+      "warnings": []
     }
   }
 }
