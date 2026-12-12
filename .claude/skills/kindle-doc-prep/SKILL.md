@@ -135,6 +135,65 @@ diagrams are kept, and redrawn only as "Diagrams" above requires
 - After converting, open the EPUB's images (unzip) and check each visual
   is legible at Kindle width.
 
+### Explainer patterns (draw the idea, not just the data)
+
+The benchmark is a ChatGPT answer (Dec 2026) to ISLP questions on log
+scales, KNN ties and matrix shapes: each answer was a short lead-in, one
+annotated picture and a one-line takeaway. Draw pictures that *explain*
+something, not plain plots. Use matplotlib PNGs for these: Mermaid can't
+place brackets, ring points or annotate numbers precisely.
+
+| Pattern | Use it when | Drawing recipe |
+|---|---|---|
+| Annotated mechanism | a rule acts on numbers | mark the point that matters: a bracket "values squashed together", "×10" spans, a ringed point, the error as a labelled line ("8 MPG error") |
+| Contrast pair | something works in one case and fails in another | same layout and scales twice, changing only the condition being shown: "A: unique weights → MSE 0" vs "B: tied weights → MSE 32"; mark the outcome in words and colour |
+| Highlighted unit | notation names a part of a whole | draw the whole (a small data table, a matrix) and box the part with its label, e.g. one row = "one observation (x₁, y₁)" |
+| Shape picture | sizes or structure must line up | draw each object as a grid of cells (4×2 times 2×5 gives 4×5), with a bracket on the inner sizes: "match ✓" / "don't match ✗" |
+| Before / after | a transformation (scale, normalise, encode) | the same points before and after, stacked |
+
+- **Layout per concept:** a lead-in of one or two sentences, then the
+  picture, then an italic caption saying what to notice, then a small table
+  or the worked arithmetic using the picture's numbers, then a bold
+  takeaway. Cut any prose the picture already says.
+- **Interactive → static:** where a chat answer would offer a toggle or
+  slider, draw each state as its own panel (stacked on a portrait Kindle)
+  or as separate small images.
+- **Stay concrete:** use tiny numbers (3 cars, 2×2 matrices), and the
+  user's own code, data or question when there is one. Label made-up
+  numbers as illustrative ("example values, not your script's results").
+- **Greyscale-safe:** colour never carries meaning alone. Pair it with a
+  word ("selected", "error", "✗"), a marker or a line style.
+- **Research when it helps:** web-search to check facts and figures, or to
+  find an existing illustration that teaches better than one you'd draw;
+  credit it. Not needed for a self-contained maths explanation.
+- **Podcast-safe:** course readings are narrated (`personal_podcast_education`).
+  Give each image distinct, descriptive alt text and put the caption in its
+  own wholly italic paragraph after it; the narrator speaks the caption and
+  may skip the picture, so the caption and text must carry the point.
+
+Worked example: the log-scale pair (adapt, don't copy). Render it, view the
+PNG with Read, and embed it:
+
+```python
+import matplotlib.pyplot as plt
+xs = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0]
+fig, (lin, log) = plt.subplots(2, 1, figsize=(8, 4.5), dpi=170)
+for ax, title in ((lin, "Linear scale: equal steps = equal additions"),
+                  (log, "Log scale: equal steps = equal multiplications")):
+    ax.plot(xs, [0] * len(xs), "o-", color="teal", ms=9)
+    ax.set_title(title, fontsize=14, loc="left")
+    ax.set_yticks([]); ax.set_xticks(xs, [str(x) for x in xs], fontsize=12)
+    ax.spines[["left", "right", "top"]].set_visible(False)
+lin.set_xticks(xs[3:], [str(x) for x in xs[3:]])  # 0.01-0.05 would overlap
+log.set_xscale("log"); log.set_xticks(xs, [str(x) for x in xs]); log.minorticks_off()
+lin.annotate("values squashed together", xy=(0.03, 0), xytext=(0.25, 0.03), fontsize=13,
+             color="darkorange", arrowprops=dict(arrowstyle="->", color="darkorange", lw=2))
+for a, b in ((0.01, 0.1), (0.1, 1.0)):
+    log.annotate("", xy=(b, 0.03), xytext=(a, 0.03), arrowprops=dict(arrowstyle="<->"))
+    log.text((a * b) ** 0.5, 0.036, "×10", ha="center", fontsize=13)
+fig.tight_layout(); fig.savefig("log_vs_linear.png")
+```
+
 ## Automated rendering
 
 - Leave source symbols unchanged: EPUB conversion maps known status marks
