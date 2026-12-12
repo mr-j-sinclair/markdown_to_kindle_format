@@ -48,7 +48,7 @@
 
 ## Diagrams and verification
 
-- For Kindle requests, use the existing repository `kindle-prep` workflow. For interactive comparisons, embed each key state as a separate labelled PNG. Check that the comparison works without tapping, hovering or relying on colour.
+- For Kindle requests, use the existing repository `kindle-prep` workflow. For interactive comparisons, embed labelled PNG panels for the key states, splitting them into separate images when needed for legibility. Check that the comparison works without tapping, hovering or relying on colour.
 - For original articles and Daily Facts, use a compact table or annotated figure when it explains a comparison faster than prose. Keep figures grounded in the permitted sources and place supporting links beside the claims. Preserve supplied text in full conversions.
 - When authoring a teaching document, choose the visual before writing the surrounding explanation. Use a supported `flowchart TD` for narrow-page workflows, with one component and one short action or result per box. If the renderer makes a wide diagram hard to read, split it into focused panels.
 - Render browser widgets and custom diagrams to PNG for Kindle. Keep generated figures beside the Markdown input or in an asset subfolder, and use relative image paths. Put each visual beside a short caption and the worked example it supports.
