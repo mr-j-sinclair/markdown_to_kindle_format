@@ -147,7 +147,7 @@ place brackets, ring points or annotate numbers precisely.
 |---|---|---|
 | Annotated mechanism | a rule acts on numbers | mark the point that matters: a bracket "values squashed together", "×10" spans, a ringed point, the error as a labelled line ("8 MPG error") |
 | Contrast pair | something works in one case and fails in another | same layout and scales twice, changing only the condition being shown: "A: unique weights → MSE 0" vs "B: tied weights → MSE 32"; mark the outcome in words and colour |
-| Highlighted unit | notation names a part of a whole | draw the whole (a small data table, a matrix) and box the part with its label, e.g. one row = "one observation (x₁, y₁)" |
+| Highlighted unit | notation names a part of a whole | draw the whole (a small data table, a matrix) and box the part with its label, e.g. one row = "one observation (x₁, y₁)", or outline the row, the column and the result cell together with "1×3 + 0×5 = 3" |
 | Shape picture | sizes or structure must line up | draw each object as a grid of cells (4×2 times 2×5 gives 4×5), with a bracket on the inner sizes: "match ✓" / "don't match ✗" |
 | Before / after | a transformation (scale, normalise, encode) | the same points before and after, stacked |
 
@@ -157,19 +157,25 @@ place brackets, ring points or annotate numbers precisely.
   takeaway. Cut any prose the picture already says.
 - **Interactive → static:** where a chat answer would offer a toggle or
   slider, draw each state as its own panel (stacked on a portrait Kindle)
-  or as separate small images.
+  or as separate small images, and write any hover/tooltip values onto the
+  picture. The reader must follow it with no controls at all.
 - **Stay concrete:** use tiny numbers (3 cars, 2×2 matrices), and the
   user's own code, data or question when there is one. Label made-up
   numbers as illustrative ("example values, not your script's results").
 - **Greyscale-safe:** colour never carries meaning alone. Pair it with a
   word ("selected", "error", "✗"), a marker or a line style.
 - **Research when it helps:** web-search to check facts and figures, or to
-  find an existing illustration that teaches better than one you'd draw;
-  credit it. Not needed for a self-contained maths explanation.
-- **Podcast-safe:** course readings are narrated (`personal_podcast_education`).
-  Give each image distinct, descriptive alt text and put the caption in its
-  own wholly italic paragraph after it; the narrator speaks the caption and
-  may skip the picture, so the caption and text must carry the point.
+  find an existing illustration that teaches better than one you'd draw.
+  Link each source beside the claim it supports, and credit images. Not
+  needed for a self-contained maths explanation.
+- **Podcast-bound readings only** (ISLP and Udemy course readings, which
+  `personal_podcast_education` narrates): give each image distinct,
+  descriptive alt text and put the caption in its own wholly italic
+  paragraph after it. The narrator speaks the caption and may skip the
+  picture, so the caption and text must carry the point. More than six
+  PNG/JPEG images in one reading makes it interpret *none* of them
+  (Mermaid and text diagrams don't count). Other Kindle documents have no
+  such limit.
 
 Worked example: the log-scale pair (adapt, don't copy). Render it, view the
 PNG with Read, and embed it:
