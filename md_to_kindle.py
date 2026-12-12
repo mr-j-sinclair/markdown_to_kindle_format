@@ -33,6 +33,7 @@ import io
 import os
 import re
 import statistics
+import subprocess
 import sys
 import urllib.error
 import urllib.parse
@@ -4588,6 +4589,31 @@ def build_parser():
     return parser
 
 
+AFTER_SEND_ENV = "MD_TO_KINDLE_AFTER_SEND"
+AFTER_SEND_TIMEOUT = 120
+
+
+def run_after_send_hook(input_path, output_path):
+    """Run the optional MD_TO_KINDLE_AFTER_SEND command as
+    `<hook> <input> <output>` after a successful Kindle send.
+
+    Best effort: the send has already succeeded, so any failure is a warning
+    on stderr and never changes the exit code. Unset (e.g. in CI) -> no-op.
+    """
+    hook = os.environ.get(AFTER_SEND_ENV)
+    if not hook:
+        return
+    sys.stdout.flush()  # keep our "Emailed ..." line ahead of the hook's output
+    try:
+        result = subprocess.run([hook, input_path, output_path], timeout=AFTER_SEND_TIMEOUT)
+    except (OSError, subprocess.SubprocessError) as e:
+        print(f"warning: {AFTER_SEND_ENV} hook failed: {e}", file=sys.stderr)
+        return
+    if result.returncode != 0:
+        print(f"warning: {AFTER_SEND_ENV} hook exited with status {result.returncode}",
+              file=sys.stderr)
+
+
 def main():
     parser = build_parser()
     args = parser.parse_args()
@@ -4685,6 +4711,7 @@ def main():
             print(f"warning: {output_path} was generated successfully, but "
                   f"Kindle delivery failed: {e}", file=sys.stderr)
             sys.exit(2)
+        run_after_send_hook(input_path, output_path)
     elif output_format != "epub" and args.send_to_kindle:
         print("note: Send-to-Kindle only applies to EPUB output; "
               "skipping delivery for PDF.", file=sys.stderr)

@@ -44,6 +44,7 @@ The Daily Facts automation (`daily_facts.py`, `.github/workflows/daily_facts.yml
 - Delivery logic lives only in `kindle_delivery.py`; conversion code must never import `smtplib`/`keyring` directly.
 - Never hardcode, log, print, or write the Gmail App Password anywhere—source, docs, tracebacks, or generated summaries.
 - The software itself auto-sends after a successful EPUB conversion; PDF is never auto-sent, even with `--send-to-kindle`. No hidden retries or deduplication: a rerun re-sends by design.
+- Optional post-send hook: if `MD_TO_KINDLE_AFTER_SEND` is set (on the Mac: `kindle_outbox/scripts/archive_read_aloud.sh`, the 14-day read-aloud archive), `main()` runs `<hook> <input.md> <output.epub>` after a successful send only; hook failure is a warning, never a changed exit code. Unset in CI.
 - Suppress sending with `--no-send-to-kindle` only for conversions about the software itself (development/regression runs, the source-change summary doc below) or a scratchpad preview checked before the single real delivery run; any conversion the user actually asked for—article, social post, email, note, or other content—is a real delivery, so let it auto-send.
 
 ## Completion and source control

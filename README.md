@@ -277,6 +277,12 @@ To remove the stored credential, run
 - `MD_TO_KINDLE_APP_PASSWORD` (optional) -- fallback for CI/headless use
   where no OS keyring backend exists; keyring is always tried first and
   is the preferred local mechanism.
+- `MD_TO_KINDLE_AFTER_SEND` (optional) -- a command run as
+  `<command> <input.md> <output.epub>` after each successful send (not
+  for `--no-send-to-kindle` or PDF). Best effort: a failure or 120 s
+  timeout prints a warning and never changes the exit code. Used on the
+  Mac to archive the Markdown to the private `kindle_outbox` repo's
+  `read-aloud` branch (`scripts/archive_read_aloud.sh`).
 
 Running any Send-to-Kindle action (a default/explicit send, or
 `--set-kindle-password`/`--clear-kindle-password`) without

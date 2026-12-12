@@ -1,5 +1,6 @@
 import os
 import smtplib
+import subprocess
 import sys
 import tempfile
 import traceback
@@ -363,11 +364,14 @@ class CliNoOutputPathFormatTests(unittest.TestCase):
             f.write("# hi\n")
 
     def _run_main(self, *extra):
-        with patch.object(md_to_kindle, "OUTPUT_DIR", self.tmpdir), \
+        # Never fire the user's real post-send hook from a test run.
+        with patch.dict(os.environ), \
+             patch.object(md_to_kindle, "OUTPUT_DIR", self.tmpdir), \
              patch.object(md_to_kindle, "convert") as mock_convert, \
              patch.object(kd, "send_to_kindle") as mock_send, \
              patch.object(kd, "get_dest_email", return_value="dest@kindle.com"), \
              patch.object(sys, "argv", ["md_to_kindle.py", self.input_path, *extra]):
+            os.environ.pop(md_to_kindle.AFTER_SEND_ENV, None)
             md_to_kindle.main()
         out_path = mock_convert.call_args.args[1]
         return mock_convert.call_args.kwargs["output_format"], out_path, mock_send
@@ -394,6 +398,64 @@ class CliNoOutputPathFormatTests(unittest.TestCase):
         fmt, out_path, mock_send = self._run_main("--no-send-to-kindle")
         self.assertEqual(fmt, "epub")
         mock_send.assert_not_called()
+
+
+
+class AfterSendHookTests(unittest.TestCase):
+    """MD_TO_KINDLE_AFTER_SEND runs `<hook> <input> <output>` only after a
+    successful send, and its failure never changes the exit status."""
+
+    def setUp(self):
+        self.tmpdir = tempfile.mkdtemp()
+        self.addCleanup(lambda: __import__("shutil").rmtree(self.tmpdir, ignore_errors=True))
+        self.input_path = os.path.join(self.tmpdir, "x.md")
+        self.output_path = os.path.join(self.tmpdir, "x.epub")
+        with open(self.input_path, "w") as f:
+            f.write("# hi\n")
+
+    def _run_main(self, hook, *extra, send_error=None, run_effect=None):
+        env = {} if hook is None else {md_to_kindle.AFTER_SEND_ENV: hook}
+        with patch.dict(os.environ, env), \
+             patch.object(md_to_kindle, "convert"), \
+             patch.object(kd, "send_to_kindle", side_effect=send_error), \
+             patch.object(kd, "get_dest_email", return_value="dest@kindle.com"), \
+             patch.object(md_to_kindle.subprocess, "run", side_effect=run_effect,
+                          return_value=subprocess.CompletedProcess([], 0)) as mock_run, \
+             patch.object(sys, "argv",
+                          ["md_to_kindle.py", self.input_path, self.output_path, *extra]):
+            if hook is None:
+                os.environ.pop(md_to_kindle.AFTER_SEND_ENV, None)
+            md_to_kindle.main()
+        return mock_run
+
+    def test_hook_called_with_input_and_output_after_send(self):
+        mock_run = self._run_main("/bin/hook")
+        mock_run.assert_called_once()
+        self.assertEqual(mock_run.call_args.args[0],
+                         ["/bin/hook", self.input_path, self.output_path])
+
+    def test_unset_hook_not_called(self):
+        self._run_main(None).assert_not_called()
+
+    def test_no_send_means_no_hook(self):
+        self._run_main("/bin/hook", "--no-send-to-kindle").assert_not_called()
+
+    def test_failed_send_means_no_hook(self):
+        with patch.object(md_to_kindle, "run_after_send_hook") as hook, \
+             self.assertRaises(SystemExit) as cm:
+            self._run_main("/bin/hook", send_error=kd.KindleDeliveryError("nope"))
+        self.assertEqual(cm.exception.code, 2)
+        hook.assert_not_called()
+
+    def test_hook_errors_only_warn(self):
+        import subprocess
+        for effect in (FileNotFoundError("no such hook"),
+                       subprocess.TimeoutExpired("hook", 120),
+                       [subprocess.CompletedProcess([], 1)]):
+            with self.subTest(effect=effect), patch("sys.stderr") as err:
+                self._run_main("/bin/hook", run_effect=effect)  # no SystemExit
+                written = "".join(c.args[0] for c in err.write.call_args_list)
+                self.assertIn("warning: MD_TO_KINDLE_AFTER_SEND hook", written)
 
 
 if __name__ == "__main__":
