@@ -2720,6 +2720,54 @@
       },
       "thameslink_status": "disruption",
       "warnings": []
+    },
+    "2026-12-14": {
+      "ai_search_actions": {
+        "search": 1
+      },
+      "ai_sources": [
+        {
+          "model_attribution": "Agent-C represents temporal properties such as authentication before data access, checks actions during generation, and blocks or replaces non-compliant actions.",
+          "url": "https://arxiv.org/abs/2512.23738"
+        },
+        {
+          "model_attribution": "Guardrails can validate tool behaviour; tool guardrails should be attached to the tools that create side effects.",
+          "url": "https://developers.openai.com/api/docs/guides/agents/guardrails-approvals"
+        }
+      ],
+      "ai_theme": "Guardrails and safety",
+      "ai_topic": "Temporal Safety Constraints",
+      "at": "2026-12-13T16:44:34+00:00",
+      "break": null,
+      "country": "ZMB",
+      "country_fact": "maternal-mortality",
+      "country_fact_compared": [
+        true,
+        ""
+      ],
+      "country_fact_search_actions": {},
+      "country_fact_sources": {
+        "Jamaica": {
+          "org": "WHO",
+          "url": "https://www.who.int/data/gho/data/indicators/indicator-details/GHO/maternal-mortality-ratio-(per-100-000-live-births)",
+          "via": "api"
+        },
+        "UK": {
+          "org": "WHO",
+          "url": "https://www.who.int/data/gho/data/indicators/indicator-details/GHO/maternal-mortality-ratio-(per-100-000-live-births)",
+          "via": "api"
+        }
+      },
+      "research_title": "Linguistic relativity",
+      "reviewer_disagreements": [],
+      "sunday_reading": null,
+      "thameslink_search_actions": {
+        "search": 1
+      },
+      "thameslink_status": "none_found",
+      "warnings": [
+        "The Windrush line notices are for Sunday 13 December, the day before this Monday digest, so they may no longer be relevant."
+      ]
     }
   }
 }
