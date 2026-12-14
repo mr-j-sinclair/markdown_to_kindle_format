@@ -2768,6 +2768,49 @@
       "warnings": [
         "The Windrush line notices are for Sunday 13 December, the day before this Monday digest, so they may no longer be relevant."
       ]
+    },
+    "2026-12-15": {
+      "ai_search_actions": {
+        "open_page": 1,
+        "search": 1
+      },
+      "ai_sources": [
+        {
+          "model_attribution": "Describes updating benchmark datasets and regenerating benchmark data as dynamic approaches to reducing contamination risk, and notes that dynamic benchmarks need evaluation criteria.",
+          "url": "https://arxiv.org/abs/2502.17521"
+        }
+      ],
+      "ai_theme": "Evaluation and evals",
+      "ai_topic": "Dynamic Evals Against Memorisation",
+      "at": "2026-12-14T07:15:24+00:00",
+      "break": null,
+      "country": "PAN",
+      "country_fact": "unemployment",
+      "country_fact_compared": [
+        true,
+        ""
+      ],
+      "country_fact_search_actions": {},
+      "country_fact_sources": {
+        "Jamaica": {
+          "org": "IMF World Economic Outlook",
+          "url": "https://www.imf.org/external/datamapper/LUR@WEO/GBR/JAM",
+          "via": "api"
+        },
+        "UK": {
+          "org": "IMF World Economic Outlook",
+          "url": "https://www.imf.org/external/datamapper/LUR@WEO/GBR/JAM",
+          "via": "api"
+        }
+      },
+      "research_title": "Graph theory",
+      "reviewer_disagreements": [],
+      "sunday_reading": null,
+      "thameslink_search_actions": {
+        "search": 1
+      },
+      "thameslink_status": "disruption",
+      "warnings": []
     }
   }
 }
