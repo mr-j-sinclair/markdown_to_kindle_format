@@ -28,6 +28,14 @@
 - For real delivery on this Mac, use a direct `.venv/bin/python3 md_to_kindle.py ...` command from this repository and reuse existing approvals. If additional permission is required and the runtime supports requesting it, use `prefix_rule=[".venv/bin/python3", "md_to_kindle.py"]`. If requests are unavailable or rejected, report the blocked operation. Keep previews sandboxed.
 - Standing authorization does not override enforced sandbox restrictions. If the runtime still requires approval, explain that it is an execution-permission requirement; request it directly through the execution tool without asking again whether to send. Do not disable sandbox protections globally or expose credentials.
 
+## GitHub copies for ad hoc Kindle sends
+
+- Follow `/Users/sinclairmacbook/code/kindle_outbox/READ_ALOUD_GUIDE.md` for each Mac delivery, including email summaries. The user's standing request authorizes the archive script's document-only push to private `mr-j-sinclair/kindle_outbox`, branch `read-aloud`. Never merge it into `main`. Leave scheduled jobs, cloud workflows and retention unchanged.
+- Skip previews, failed or uncertain sends and local-only material. If the user requests Kindle delivery without GitHub storage, unset `MD_TO_KINDLE_AFTER_SEND` for that invocation before sending.
+- After Gmail acceptance, preserve delivery receipts and cleanup safeguards. Check for `read-aloud: archived` or `read-aloud: already archived`. The transactional email-summary helper sends separately and bypasses the converter hook. For a new accepted summary (even if cleanup failed), or a missing/failed hook, run `~/code/kindle_outbox/scripts/archive_read_aloud.sh "<source.md>" "<delivered.epub>"` with the actual paths. Never resend to repair an archive or rearchive on cleanup alone.
+- Verify the GitHub file on `read-aloud` at `read_aloud/<UTC archive date>/<EPUB stem>.md`, preserving version suffixes. Compare the GitHub blob SHA with `git hash-object -- "<source.md>"`. Only Markdown is copied. Report archive failures separately from delivery and continue with the next email.
+- End delivery replies with a **Stored** list giving the local Markdown and EPUB paths, Gmail status, exact GitHub branch and file link, and approximate expiry (archive date plus 14 days). Explain any missing or unverified copy.
+
 ## Paths and fidelity
 
 - Generated content Markdown belongs in `inputs/`; converter-rendered EPUB/PDF belongs in `outputs/`. Codex instruction/skill files are exempt from the content pipeline.
