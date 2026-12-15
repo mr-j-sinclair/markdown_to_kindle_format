@@ -2811,6 +2811,65 @@
       },
       "thameslink_status": "disruption",
       "warnings": []
+    },
+    "2026-12-16": {
+      "ai_search_actions": {
+        "open_page": 1,
+        "search": 1
+      },
+      "ai_sources": [
+        {
+          "model_attribution": "Explains how the declarative specification constrains tools, data access, human oversight, delegation and permitted graph changes; identifies contextual enforcement as an open challenge.",
+          "url": "https://borowiecki.dev/pdf/2611.23243#page=1"
+        }
+      ],
+      "ai_theme": "Emerging practices",
+      "ai_topic": "Agent-Native Applications",
+      "at": "2026-12-15T07:12:22+00:00",
+      "break": null,
+      "country": "AUS",
+      "country_fact": "remittances",
+      "country_fact_compared": [
+        true,
+        ""
+      ],
+      "country_fact_search_actions": {
+        "open_page": 1,
+        "search": 1
+      },
+      "country_fact_sources": {
+        "Jamaica": {
+          "model_attribution": "The page lists Jamaica, 2025, with a most recent value of 16.3.",
+          "org": "World Bank",
+          "tier": 1,
+          "unit_note": "Personal remittances received as a percentage of GDP.",
+          "url": "https://data.worldbank.org/indicator/BX.TRF.PWKR.DT.GD.ZS?locations=JM",
+          "via": "search"
+        },
+        "UK": {
+          "model_attribution": "The page lists United Kingdom, 2025, with a most recent value of 0.1.",
+          "org": "World Bank",
+          "tier": 1,
+          "unit_note": "Personal remittances received as a percentage of GDP.",
+          "url": "https://data.worldbank.org/indicator/BX.TRF.PWKR.DT.GD.ZS?locations=JM",
+          "via": "search"
+        }
+      },
+      "research_title": "Silk Road",
+      "reviewer_disagreements": [],
+      "sunday_reading": null,
+      "thameslink_search_actions": {
+        "open_page": 1,
+        "search": 1
+      },
+      "thameslink_status": "disruption",
+      "warnings": [
+        "Population and land-area data are unavailable because the World Bank requests timed out.",
+        "The World Bank remittances API was unavailable; both figures came from an AI web-search fallback and may need verification.",
+        "Population unavailable (World Bank SP.POP.TOTL: TimeoutError).",
+        "Land area unavailable (World Bank AG.LND.TOTL.K2: TimeoutError).",
+        "UK vs Jamaica: World Bank API unavailable (World Bank BX.TRF.PWKR.DT.GD.ZS: TimeoutError); tried a web search instead."
+      ]
     }
   }
 }
