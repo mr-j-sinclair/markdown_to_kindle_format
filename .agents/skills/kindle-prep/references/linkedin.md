@@ -91,7 +91,7 @@ LinkedIn's relative time ("1d") goes in brackets as in the precedent.
   "Screenshot from a video (not a photograph)". If `readyState` stays 0
   (common in a background tab), move the mouse off the player and zoom-capture
   the poster, saying in the caption that the play overlay shows because the
-  video wouldn't load. Then add a transcript summary (see **c2**).
+  video wouldn't load. Then add a video summary (see **c2**).
 - Document carousel: use LinkedIn's download if offered; else capture pages
   in order (cap ~20) and state "captured X of Y pages".
 - Multi-image: step "Next" through all images, stopping on the position
@@ -142,25 +142,55 @@ screenshot (one can itself take 30 s); at each missing image's position write
 `> ⚠️ **Image could not be embedded** — <reason>. View it at the source URL above.`
 and list it in the final reply.
 
-**c2. Video transcript summary** (every video; keep the screenshot above).
+**c2. Video summary** (every video; keep the screenshot above).
 LinkedIn's auto-captions are a signed WebVTT URL containing
 `video-auto-caption-webvtt`, fetchable with plain curl (no cookies). Find it
 by curling the permalink with a browser User-Agent into a fresh scratchpad
 dir (public posts: `data-captions-url` on the `<video>`, or JSON-LD
 `caption.contentUrl`; decode `&amp;`), else by searching the open tab's
 `document.documentElement.outerHTML` / `video track[src]` for that string.
-curl the `.vtt`, strip cue numbers/timestamps, and read the text. Don't use
-`yt-dlp` for this: its LinkedIn extractor finds no subtitles (tested
-2026-10-14). Don't use Whisper or any speech-to-text (user's choice).
-Write `### Video transcript summary` right after the video's image: an
-italic line *"Summary written from LinkedIn's auto-generated captions, not
-the speaker's words verbatim."*, then 3–8 bullets stating only what the
-captions say (speakers named only if the post, on-screen text or captions
-name them), plus a caveat bullet for garbled caption text. It's a clearly
-labelled authored note beside the verbatim post, so no `_summary` suffix.
-No captions found → `> No transcript available — the video has no captions.`
-(`yt-dlp` at `~/Library/Python/3.14/bin/yt-dlp` can download a LinkedIn
-video's MP4 if one is ever needed; the EPUB doesn't embed video.)
+Keep signed query parameters intact and private. If a track expires, refresh
+the accessible post once for a fresh URL. Never export cookies. Check that
+the response contains actual WebVTT cues. Compare timestamps with duration
+and check for missing speech before stripping cue timings for reading.
+A negative yt-dlp subtitle result alone does not establish that captions
+are absent.
+
+If online captions or transcripts are missing, unreliable or omit substantive
+speech, automatically use the temporary download and local Whisper fallback
+in `~/.codex/skills/video-downloader/SKILL.md` (user approved 2026-12-15).
+Borrow only retrieval, transcription and verification from that skill.
+The saved-post workflow owns the document, delivery and cleanup.
+
+1. Check language support first (`base.en` covers English only). Use local
+   Whisper only, never a paid service. Stop at authentication challenges.
+2. Use a fresh scratch directory per video. Pass the canonical activity
+   permalink without tracking parameters to `yt-dlp --no-playlist` with
+   the verified ffmpeg location. Prefer audio. If no audio-only format is
+   offered, download a combined stream and give ffmpeg the actual completed
+   filename. Never pass browser cookies.
+3. Extract 16 kHz mono PCM WAV. Use `whisper-cli -ng -ovtt` and inspect the
+   timestamped cues. For both captions and local transcription, check the
+   start, internal gaps and end against duration. Silence and minor spelling
+   mistakes alone do not warrant a download. Verify names and figures before
+   using them. Attribute speakers only when evidence supports identification.
+4. After Gmail accepts this post, remove only its tracked scratch media
+   and transcripts. Preserve requested downloads and document assets.
+   For skipped, failed or uncertain sends retain and report the scratch
+   paths. Never resend to repair cleanup or the read-aloud archive.
+
+Write `### Video summary` directly after the image. Include a brief italic
+source note identifying captions or local transcription and 3–8 concise
+bullets covering the main claim, supporting examples and conclusions where
+available. Count caveats within the eight bullets. Keep the original post verbatim.
+Never include the full transcript in the Markdown, EPUB or attachments.
+Check the Markdown and unzipped preview for transcript text, subtitle
+files and signed URLs. Match each summary to its own video. Keep one document and one send per post,
+without a separate video summary file or `_summary` suffix.
+
+If only partial speech is recoverable, label the covered interval and
+summarise only that portion. If none is usable, explain the observed
+limitation beside the image. Never infer speech from the post or poster.
 
 **d. Linked article.** Check the post text, the link-preview card and the
 author's own top-level comments ("link in comments"); only substantive
