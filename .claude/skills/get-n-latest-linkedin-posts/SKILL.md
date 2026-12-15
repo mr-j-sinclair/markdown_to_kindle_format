@@ -121,18 +121,46 @@ by curling the permalink with a browser User-Agent into a fresh scratchpad
 dir (public posts: `data-captions-url` on the `<video>`, or JSON-LD
 `caption.contentUrl`; decode `&amp;`), else by searching the open tab's
 `document.documentElement.outerHTML` / `video track[src]` for that string.
-curl the `.vtt`, strip cue numbers/timestamps, and read the text. Don't use
-`yt-dlp` for this: its LinkedIn extractor finds no subtitles (tested
-2026-10-14). Don't use Whisper or any speech-to-text (user's choice).
+curl the `.vtt`, check it really holds WebVTT cues (not an HTML error),
+strip cue numbers/timestamps, and read the text. Usable = you can follow it,
+the last cue roughly reaches the video's length, and no substantive speech
+is missing (check the middle too); otherwise use the fallback below. Misspelt
+names or a silent outro alone don't justify downloading. Keep the signed URL (full query) out of the
+Markdown and reply; if it has expired, reload the post for a fresh one.
+Don't use `yt-dlp` for captions: its LinkedIn extractor finds none (tested
+2026-10-14).
+
+**No usable captions → local speech-to-text** (user-approved 2026-12-15;
+free `whisper.cpp` only, never a paid API; no need to ask):
+1. Check the language: `base.en` is English only (others: the video skill's
+   multilingual note). Make a fresh `$WORK` scratchpad dir **per video**.
+2. Download (not live-tested; never export or pass browser cookies):
+   `FF=$(python3 -c "import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())")`, then
+   `~/Library/Python/3.14/bin/yt-dlp --no-playlist --ffmpeg-location "$FF" -P "$WORK"
+   -o "video.%(ext)s" <canonical activity permalink, tracking params removed>`.
+   Fails or hits a login wall → the no-transcript line below.
+3. Transcribe with the ffmpeg → 16 kHz WAV → `whisper-cli -ng` commands in
+   `~/.claude/skills/video-download-and-summary/SKILL.md` → "4. Fallback",
+   using the exact `$WORK/video.<ext>` as ffmpeg's input (not `audio.<ext>`)
+   and adding `-osrt`. Check the SRT's start, any long gaps and its end
+   against the video's length. Fix names from the post.
+4. Clean up only after this item's send is accepted: `ls` `$WORK` (only this
+   run's files), delete it, `ls` again to confirm. Send failed or unclear →
+   keep it and report it. Never re-send to fix a cleanup.
+
 Write `### Video transcript summary` right after the video's image: an
-italic line *"Summary written from LinkedIn's auto-generated captions, not
-the speaker's words verbatim."*, then 3–8 bullets stating only what the
-captions say (speakers named only if the post, on-screen text or captions
-name them), plus a caveat bullet for garbled caption text. It's a clearly
-labelled authored note beside the verbatim post, so no `_summary` suffix.
-No captions found → `> No transcript available — the video has no captions.`
-(`yt-dlp` at `~/Library/Python/3.14/bin/yt-dlp` can download a LinkedIn
-video's MP4 if one is ever needed; the EPUB doesn't embed video.)
+italic source line (*"Summary written from LinkedIn's auto-generated
+captions, not the speaker's words verbatim."* or *"Summary written from a
+local machine transcription (whisper.cpp), not the speaker's words
+verbatim."*), then 3–8 bullets (any caveat bullet for garbled text or
+partial coverage counts within the 8) stating only what was said (speakers
+named only if the post, on-screen text or captions name them). Partial
+speech → name the interval covered and summarise only that; never infer
+speech from the post or poster. **Never the full transcript** (user's
+choice): confirm in the preview XHTML that none leaked in. It's a clearly labelled
+authored note beside the verbatim post, so no `_summary` suffix. Both routes
+fail → `> No transcript available — <why: no captions, download or
+transcription failed>.` The EPUB doesn't embed video.
 
 **d. Linked article.** Check the post text, the link-preview card and the
 author's own top-level comments ("link in comments"); only substantive
