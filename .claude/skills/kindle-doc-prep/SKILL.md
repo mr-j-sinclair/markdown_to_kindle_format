@@ -232,6 +232,29 @@ fig.tight_layout(); fig.savefig("log_vs_linear.png")
   representative fully loaded frame, avoiding spinners/play overlays, labelled
   explicitly as a screenshot from a video, not a photograph.
 
+### Shared ChatGPT links (`chatgpt.com/s/...`, `/share/...`)
+
+Reproduced source: text verbatim, its own visuals kept. Worked 2026-12-16
+in a cloud session (chatgpt.com allowed in the environment; plain `curl`
+gets no content, so use headless Playwright, no login needed):
+
+- Load with `waitUntil: 'domcontentloaded'`, then wait ~10 s. Text:
+  `document.body.innerText` (drop the page chrome: "Log in", sidebar,
+  "ChatGPT is AI..."). Get link targets from `a.href`; strip `utm_source`.
+- Charts are SVG `data:` images inside HTML cards whose titles sit outside
+  the image, so capture the whole card (closest ancestor with a border),
+  not the `<img>` (an exception to "never re-screenshot" above: the card
+  has no standalone image file).
+- Element screenshots can come out blank. Reliable: one `fullPage`
+  screenshot at `deviceScaleFactor: 2`, viewport 820 wide, record each
+  card's `getBoundingClientRect()` (+ `scrollY`), crop with PIL (×2).
+  Display maths (`.katex-display`) the same way.
+- Interactive widgets (`[role=slider]`): focus, set values with arrow keys
+  or `End`, wait ~2 s before reading or capturing (it renders late), and
+  embed 2–3 states (start, middle, end) under a one-line italic note
+  saying they're captured slider positions.
+- View every crop with Read before writing the Markdown.
+
 ## Linked social posts and articles
 
 - For one social post and its linked article, including same-platform
