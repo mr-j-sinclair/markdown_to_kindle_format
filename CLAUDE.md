@@ -41,7 +41,7 @@ The Daily Facts automation (`daily_facts.py`, `.github/workflows/daily_facts.yml
 
 ## Send-to-Kindle delivery
 
-- **Cloud sessions** (no `.venv`, keyring or SMTP): never send from here. Attach `mr-j-sinclair/kindle_outbox` with `add_repo` and follow its `CLAUDE.md` (write `kindle_outbox/<slug>.md`, push a branch; its Actions workflow converts, emails and archives the read-aloud copy). Use `python3` for `--no-send-to-kindle` previews; the environment's setup script installs the requirements and Graphviz.
+- **Cloud sessions** (no `.venv`, keyring or SMTP): never send from here. Use `mr-j-sinclair/kindle_outbox` (attached in the `md_to_kindle` environment; else `add_repo`), never `ISLP_Kindle_Daily/kindle_outbox/` (theory sessions only), and follow kindle_outbox's `CLAUDE.md` (write `kindle_outbox/<slug>.md`, push a branch; its Actions workflow converts, emails and archives the read-aloud copy). Use `python3` for `--no-send-to-kindle` previews; the environment's setup script installs the requirements and Graphviz.
 - Delivery logic lives only in `kindle_delivery.py`; conversion code must never import `smtplib`/`keyring` directly.
 - Never hardcode, log, print, or write the Gmail App Password anywhere—source, docs, tracebacks, or generated summaries.
 - The software itself auto-sends after a successful EPUB conversion; PDF is never auto-sent, even with `--send-to-kindle`. No hidden retries or deduplication: a rerun re-sends by design.
