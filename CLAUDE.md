@@ -41,12 +41,13 @@ The Daily Facts automation (`daily_facts.py`, `.github/workflows/daily_facts.yml
 
 ## Send-to-Kindle delivery
 
+- **Cloud sessions** (no `.venv`, keyring or SMTP): never send from here. Attach `mr-j-sinclair/kindle_outbox` with `add_repo` and follow its `CLAUDE.md` (write `kindle_outbox/<slug>.md`, push a branch; its Actions workflow converts, emails and archives the read-aloud copy). Use `python3` for `--no-send-to-kindle` previews; the environment's setup script installs the requirements and Graphviz.
 - Delivery logic lives only in `kindle_delivery.py`; conversion code must never import `smtplib`/`keyring` directly.
 - Never hardcode, log, print, or write the Gmail App Password anywhere—source, docs, tracebacks, or generated summaries.
 - The software itself auto-sends after a successful EPUB conversion; PDF is never auto-sent, even with `--send-to-kindle`. No hidden retries or deduplication: a rerun re-sends by design.
 - Optional post-send hook: if `MD_TO_KINDLE_AFTER_SEND` is set (on the Mac: `kindle_outbox/scripts/archive_read_aloud.sh`, the 14-day read-aloud archive), `main()` runs `<hook> <input.md> <output.epub>` after a successful send only; hook failure is a warning, never a changed exit code. Unset in CI.
 - Read-aloud copy (Mac): every real send, from any skill, must also land as Markdown on `kindle_outbox`'s `read-aloud` branch, and the reply ends with a `Stored:` list (Markdown, EPUB and Gmail status, read-aloud GitHub link with expiry = archive date + 14 days, or why there is none). Follow `~/code/kindle_outbox/READ_ALOUD_GUIDE.md`: after Gmail accepts, check for the hook's `read-aloud: archived …` / `already archived` line, else archive by hand; never re-send to fix it. If the user wants it kept local, run that send with `MD_TO_KINDLE_AFTER_SEND` unset and skip archiving.
-- Suppress sending with `--no-send-to-kindle` only for conversions about the software itself (development/regression runs, the source-change summary doc below) or a scratchpad preview checked before the single real delivery run; any conversion the user actually asked for—article, social post, email, note, or other content—is a real delivery, so let it auto-send.
+- Suppress sending with `--no-send-to-kindle` only for conversions about the software itself (development/regression runs, the source-change summary doc below) or a scratchpad preview checked before the single real delivery run; any conversion the user actually asked for—article, social post, email, note, or other content—is a real delivery, so let it auto-send (on the Mac; cloud sessions deliver via `kindle_outbox` as above).
 
 ## Completion and source control
 
