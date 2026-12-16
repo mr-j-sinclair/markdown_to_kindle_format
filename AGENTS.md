@@ -30,11 +30,13 @@
 
 ## GitHub copies for ad hoc Kindle sends
 
-- Follow `/Users/sinclairmacbook/code/kindle_outbox/READ_ALOUD_GUIDE.md` for each Mac delivery, including email summaries. The user's standing request authorizes the archive script's document-only push to private `mr-j-sinclair/kindle_outbox`, branch `read-aloud`. Never merge it into `main`. Leave scheduled jobs, cloud workflows and retention unchanged.
+- Apply these checks to every ad hoc Mac send, including direct converter calls from specialist skills (LinkedIn and Order of Service), video summaries and email summaries. Follow `~/code/kindle_outbox/READ_ALOUD_GUIDE.md` when available. If the guide is missing in a fresh checkout, use the steps below.
+- The user's standing request authorizes the archive script's document-only push to private `mr-j-sinclair/kindle_outbox`, branch `read-aloud`. Never merge it into `main`. Leave scheduled jobs, cloud workflows and retention unchanged.
 - Skip previews, failed or uncertain sends and local-only material. If the user requests Kindle delivery without GitHub storage, unset `MD_TO_KINDLE_AFTER_SEND` for that invocation before sending.
 - After Gmail acceptance, preserve delivery receipts and cleanup safeguards. Check for `read-aloud: archived` or `read-aloud: already archived`. The transactional email-summary helper sends separately and bypasses the converter hook. For a new accepted summary (even if cleanup failed), or a missing/failed hook, run `~/code/kindle_outbox/scripts/archive_read_aloud.sh "<source.md>" "<delivered.epub>"` with the actual paths. Never resend to repair an archive or rearchive on cleanup alone.
 - Verify the GitHub file on `read-aloud` at `read_aloud/<UTC archive date>/<EPUB stem>.md`, preserving version suffixes. Compare the GitHub blob SHA with `git hash-object -- "<source.md>"`. Only Markdown is copied. Report archive failures separately from delivery and continue with the next email.
 - End delivery replies with a **Stored** list giving the local Markdown and EPUB paths, Gmail status, exact GitHub branch and file link, and approximate expiry (archive date plus 14 days). Explain any missing or unverified copy.
+- For a cloud send via `send_to_kindle.yml`, report the delivery result and link to `kindle_outbox/<slug>.md` on the session branch. The workflow’s `archive` job copies successfully sent Markdown to `read-aloud`. Report the copy as pending until the job succeeds. Report any archive failure separately from delivery. Skip the Mac archive steps and never modify `read-aloud` yourself in a cloud session.
 
 ## Paths and fidelity
 
@@ -70,6 +72,12 @@
 - Independent sub-agent verification is explicitly requested for authored/replaced diagrams. If delegation is unavailable, compare the original and edited files yourself and disclose that limitation.
 - Inspect embedded diagram PNGs for labels, arrows, clipping, and legibility; inspect EPUB XHTML for real nested lists and separated chat Question/Prompt lines. Parsing success alone can miss unsupported sequence/state constructs.
 
+## Reviewer handoff and fallback
+
+- Give the independent reviewer the exact source Markdown and rendered PNG paths, plus the EPUB XHTML when relevant. Confirm that it has tools to read the files and inspect the image; lack of tools is not a file-permission diagnosis.
+- If a Codex sub-agent cannot access the necessary tools, use the bounded read-only Claude Code workflow in `.agents/skills/kindle-prep/references/claude-review.md` and the local-service access skill. Use the existing login and supported narrow escalation if required. One separate Claude invocation is an independent review; nested agents are unnecessary.
+- Await the actual findings before sending and address concrete defects. A launch, timeout, empty response, or tool failure is incomplete. If all independent routes fail, inspect the artifacts directly and report the precise limitation without claiming independent verification. Do not resend an already accepted delivery solely for a later review.
+
 ## Code, credentials, and ownership
 
 - All delivery logic belongs in `kindle_delivery.py`. Never print, log, hardcode, or write the Gmail App Password. Sender/destination are configured through environment variables, credentials through the existing Keychain/environment mechanism.
@@ -95,7 +103,7 @@
     - Email summaries retain their helper's persistent receipt and locking protocol. Obtain permission for the helper itself when needed; do not replace it with an untracked auto-send merely because the converter has approval.
     - Pass the helper directly as `.venv/bin/python3 /Users/sinclairmacbook/.agents/skills/email-summary-to-kindle/scripts/email_workflow.py deliver <absolute-job.json> --attachments-complete` with this repository as the working directory. Use the relative interpreter, absolute helper path and literal `deliver` subcommand. Keep inline environment assignments and wrappers out of the delivery command so its arguments match the rule.
     - Start with the direct commands under the session's current permissions. On sandboxed sessions, diagnose the exact argv with `codex execpolicy check --rules ~/.codex/rules/default.rules -- <command and arguments>`. A successful standalone lookup is command-specific. A Keychain error alone does not establish a rule miss.
-    - The December 2026 failure involved helper approvals pinned to old job files. A user-managed rule scoped to the interpreter, the absolute helper path and `deliver` covers future jobs. See [Claude's Keychain notes](docs/how_claude_code_accesses_keychain.md) for the exact rule and its scope. Rule files are loaded at startup. Verify that the session's managed policy honors the rule before depending on it.
+    - The December 2026 failure involved helper approvals pinned to old job files. A user-managed prefix rule covering `.venv/bin/python3`, `/Users/sinclairmacbook/.agents/skills/email-summary-to-kindle/scripts/email_workflow.py` and `deliver` covers future job paths. Rule files are loaded at startup. Verify that the session's managed policy honors the rule before depending on it.
     - The helper calls SMTP from its own process after converting with sending disabled. If the attempt leaves a `sending` receipt, preserve it and reconcile the failure before retrying. A confirmed Keychain lookup failure before the SMTP connection is evidence that submission did not occur. For a user-directed retry, archive the prior receipt under the job lock before starting a new transaction.
     - Check receipts before sending. Never automatically retry an uncertain SMTP outcome or resend an accepted document to finish cleanup.
 - **Separate filesystem permission:**
