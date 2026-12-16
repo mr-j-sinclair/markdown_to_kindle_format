@@ -177,7 +177,7 @@ The saved-post workflow owns the document, delivery and cleanup.
 4. After Gmail accepts this post, remove only its tracked scratch media
    and transcripts. Preserve requested downloads and document assets.
    For skipped, failed or uncertain sends retain and report the scratch
-   paths. Never resend to repair cleanup or the read-aloud archive.
+   paths. Never resend to repair cleanup or the podcast source archive.
 
 Write `### Video summary` directly after the image. Include a brief italic
 source note identifying captions or local transcription and 3–8 concise
