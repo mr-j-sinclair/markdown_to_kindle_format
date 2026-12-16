@@ -1,8 +1,9 @@
 # Study breaks for daily_facts.py, in the same shape as the ISLP / Udemy course
 # calendars (ISLP_Kindle_Daily/curriculum/calendar.yaml); keep the breaks in
 # step with them. Dates are London calendar dates. On a break day the document
-# has only a break notice, the weather and the flag, and the Sunday Reading
-# pauses (it resumes where it left off). Add or change future dates only:
+# has only a break notice, the weather and the flag (plus the Stewards and Gym
+# sections when they apply), and the Sunday Reading pauses (it resumes where
+# it left off). Add or change future dates only:
 # editing a past break re-times every later Sunday Reading.
 timezone: Europe/London
 
@@ -24,3 +25,18 @@ blackouts:
 
 # Ad-hoc pauses (same shape as blackouts).
 pauses: []
+
+# The Gym Group's festive opening hours (optional; leave out to turn off).
+# 2026 ONLY: the times change every year, so each December re-check the
+# source page and replace these. Times are quoted "YYYY-MM-DD HH:MM" London
+# local times; the gym is closed from `closes` until `reopens`.
+gym:
+  name: The Gym Group
+  label: 2026 festive hours
+  source: https://support.thegymgroup.com/support/solutions/articles/44002572579-festive-opening-times
+  closures:
+    - {closes: "2026-12-24 16:30", reopens: "2026-12-27 08:00"}
+  # Dates the page says keep normal hours (shown as reassurance).
+  normal_hours:
+    - {date: 2026-12-31, note: "New Year's Eve"}
+    - {date: 2027-01-01, note: "New Year's Day"}

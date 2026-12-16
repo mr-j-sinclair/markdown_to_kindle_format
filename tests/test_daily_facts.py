@@ -2828,6 +2828,162 @@ class StewardsTests(Base):
         self.assertNotIn("Stewards", markdown)
 
 
+GYM_SOURCE = "https://support.thegymgroup.com/support/solutions/articles/44002572579-festive-opening-times"
+GYM = """gym:
+  name: The Gym Group
+  label: 2027 festive hours
+  source: https://example.com/gym
+  closures:
+    - {closes: "2027-12-24 16:30", reopens: "2027-12-27 08:00"}
+    - {closes: "2027-12-29 12:00", reopens: "2027-12-29 15:00"}
+    - {closes: "2028-01-03 00:00", reopens: "2028-01-04 00:00"}
+  normal_hours:
+    - {date: 2027-12-31, note: "New Year's Eve"}
+"""
+
+
+class GymTests(Base):
+    build = StewardsTests.build
+
+    def gym(self, text=GYM):
+        path = os.path.join(self.tmp, "calendar.yaml")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+        return df.load_calendar(path)["gym"]
+
+    def lines(self, date, gym=None):
+        found = df.gym_for(day(date), gym or self.data["calendar"]["gym"])
+        return found and " ".join(found["lines"])
+
+    def test_real_calendar(self):
+        expected = {
+            "2026-12-22": None,
+            "2026-12-23": "Closes early tomorrow at 4:30 pm. Reopens at 8 am on Sunday 27 December.",
+            "2026-12-24": "Closes early today at 4:30 pm. Closed all day tomorrow. "
+                          "Reopens at 8 am on Sunday 27 December.",
+            "2026-12-25": "Closed all day today. Closed all day tomorrow. Reopens at 8 am on Sunday 27 December.",
+            "2026-12-26": "Closed all day today. Reopens tomorrow at 8 am.",
+            "2026-12-27": "Closed until 8 am today.",
+            "2026-12-28": None, "2026-12-29": None,
+            "2026-12-30": "Normal opening hours tomorrow (New Year's Eve).",
+            "2026-12-31": "Normal opening hours today (New Year's Eve). Normal opening hours tomorrow (New Year's Day).",
+            "2027-01-01": "Normal opening hours today (New Year's Day).",
+            "2027-01-02": None, "2027-12-24": None, "2027-12-31": None}
+        for date, text in expected.items():
+            self.assertEqual(self.lines(date), text, date)
+        found = df.gym_for(day("2026-12-25"), self.data["calendar"]["gym"])
+        self.assertEqual((found["name"], found["label"], found["source"]),
+                         ("The Gym Group", "2026 festive hours", GYM_SOURCE))
+        for date in ("2026-12-26", "2026-12-27"):
+            self.assertEqual(self.lines(date).count("8 am"), 1, date)
+
+    def test_edges(self):
+        gym = self.gym()
+        # A same-day closure states its own reopening time.
+        self.assertEqual(self.lines("2027-12-28", gym), "Closed tomorrow from 12 pm to 3 pm.")
+        self.assertEqual(self.lines("2027-12-29", gym), "Closed today from 12 pm to 3 pm.")
+        # Closed all day, reopening at midnight: the reopening day is not marked closed.
+        self.assertEqual(self.lines("2028-01-02", gym), "Closed all day tomorrow. Reopens on Tuesday 4 January.")
+        self.assertEqual(self.lines("2028-01-03", gym), "Closed all day today. Reopens tomorrow.")
+        self.assertIsNone(self.lines("2028-01-04", gym))
+        self.assertEqual(self.lines("2027-12-30", gym), "Normal opening hours tomorrow (New Year's Eve).")
+        self.assertIsNone(df.gym_for(day("2027-12-25"), None))
+
+    def test_lines_ordered_by_day(self):
+        gym = self.gym(GYM.replace('    - {date: 2027-12-31, note: "New Year\'s Eve"}\n',
+                                   '    - {date: 2028-01-02, note: "Sunday hours"}\n'))
+        # Normal hours today come before tomorrow's closure and its reopening line.
+        self.assertEqual(self.lines("2028-01-02", gym), "Normal opening hours today (Sunday hours). "
+                                                         "Closed all day tomorrow. Reopens on Tuesday 4 January.")
+
+    def test_missing_gym_is_off(self):
+        for text in ("easter_break: true\n", "gym:\n", "gym: {}\n"):
+            self.assertIsNone(self.gym(text), text)
+        self.assertEqual(self.gym("gym:\n  name: G\n  label: L\n  source: https://example.com/\n")["closures"], [])
+        # Back-to-back closures (one reopens as the next closes) and normal hours the day after a
+        # midnight reopening are fine.
+        ok = self.gym("gym:\n  name: G\n  label: L\n  source: https://example.com/\n  closures:\n"
+                      "    - {closes: '2027-12-26 00:00', reopens: '2027-12-27 00:00'}\n"
+                      "    - {closes: '2027-12-25 00:00', reopens: '2027-12-26 00:00'}\n"
+                      "  normal_hours:\n    - {date: 2027-12-27, note: X}\n")
+        self.assertEqual(len(ok["closures"]), 2)
+
+    def test_validation(self):
+        head = "gym:\n  name: G\n  label: L\n  source: https://example.com/gym\n"
+        for text in (head + "  closures:\n    - {closes: '2027-12-24 16:30', reopens: '2027-12-24 16:30'}\n",
+                     head + "  closures:\n    - {closes: '2027-12-25 08:00', reopens: '2027-12-24 16:30'}\n",
+                     # Unquoted (a YAML timestamp), wrong format or impossible times.
+                     head + "  closures:\n    - {closes: 2027-12-24 16:30:00, reopens: '2027-12-25 08:00'}\n",
+                     head + "  closures:\n    - {closes: '2027-12-24T16:30', reopens: '2027-12-25 08:00'}\n",
+                     head + "  closures:\n    - {closes: '2027-12-24 4:30', reopens: '2027-12-25 08:00'}\n",
+                     head + "  closures:\n    - {closes: '2027-12-24 25:00', reopens: '2027-12-25 08:00'}\n",
+                     head + "  closures:\n    - {closes: '2027-12-24 16:30'}\n",
+                     head + "  closures:\n    - '2027-12-24 16:30'\n",
+                     head + "  normal_hours:\n    - {date: 2027-12-31, note: '[x](https://example.com)'}\n",
+                     head + "  normal_hours:\n    - {date: 2027-12-31}\n",
+                     head + "  normal_hours:\n    - {date: '31 Dec', note: NYE}\n",
+                     "gym:\n  name: G\n  label: L\n  source: http://example.com/gym\n",
+                     "gym:\n  name: G\n  label: L\n  source: 'https://example.com/a b'\n",
+                     "gym:\n  name: G\n  label: L\n",
+                     "gym:\n  name: '<b>G</b>'\n  label: L\n  source: https://example.com/gym\n",
+                     "gym:\n  name: G\n  label: '**L**'\n  source: https://example.com/gym\n",
+                     "gym:\n  label: L\n  source: https://example.com/gym\n",
+                     "gym:\n  name: G\n  label: L\n  source: 'https:///path'\n",
+                     # Overlapping closures (given in either order).
+                     head + "  closures:\n    - {closes: '2027-12-24 16:30', reopens: '2027-12-27 08:00'}\n"
+                            "    - {closes: '2027-12-26 10:00', reopens: '2027-12-26 12:00'}\n",
+                     head + "  closures:\n    - {closes: '2027-12-27 07:00', reopens: '2027-12-28 08:00'}\n"
+                            "    - {closes: '2027-12-24 16:30', reopens: '2027-12-27 08:00'}\n",
+                     # Normal hours on a closed day, even partly closed; duplicate dates.
+                     head + "  closures:\n    - {closes: '2027-12-24 16:30', reopens: '2027-12-27 08:00'}\n"
+                            "  normal_hours:\n    - {date: 2027-12-25, note: X}\n",
+                     head + "  closures:\n    - {closes: '2027-12-24 16:30', reopens: '2027-12-27 08:00'}\n"
+                            "  normal_hours:\n    - {date: 2027-12-27, note: X}\n",
+                     head + "  normal_hours:\n    - {date: 2027-12-31, note: X}\n    - {date: 2027-12-31, note: Y}\n",
+                     "gym: [a]\n"):
+            with self.assertRaises(ValueError, msg=text):
+                self.gym(text)
+
+    def test_normal_day_document(self):
+        sel, facts, markdown, client = self.build("2026-12-23")
+        self.assertIsNone(sel.on_break)
+        self.assertIn("## Gym\n\n**The Gym Group — 2026 festive hours**\n\n"
+                      "Closes early tomorrow at 4:30 pm. Reopens at 8 am on Sunday 27 December.\n\n"
+                      f"Source: [The Gym Group opening times]({GYM_SOURCE})", markdown)
+        self.assertLess(markdown.index("## Gym"), markdown.index("## Weather in Croydon"))
+        review = next(r for r in client.requests if r["text"]["format"]["name"] == "run_check")
+        self.assertNotIn("Gym", review["input"])
+        self.assertIn(GYM_SOURCE, df.allowed_links(sel, facts))
+        df.check_links(markdown, df.allowed_links(sel, facts))
+
+    def test_break_day_documents(self):
+        for date in ("2026-12-24", "2026-12-25"):
+            sel, facts, markdown, _ = self.build(date)
+            notice = markdown.index("> **Break day — Christmas & New Year.**")
+            self.assertLess(notice, markdown.index("## Gym"), date)
+            self.assertLess(markdown.index("## Gym"), markdown.index("## Weather in Croydon"), date)
+            self.assertNotIn("Stewards", markdown, date)
+            df.check_links(markdown, df.allowed_links(sel, facts))
+
+    def test_break_sunday_with_stewards_and_gym(self):
+        sel, facts, markdown, client = self.build("2026-12-27")
+        order = [markdown.index(s) for s in ("> **Break day — Christmas & New Year.**", "## Stewards on Duty",
+                                              "## Gym\n\n**The Gym Group — 2026 festive hours**\n\n"
+                                              "Closed until 8 am today.\n", "## Weather in Croydon")]
+        self.assertEqual(order, sorted(order))
+        review = next(r for r in client.requests if r["text"]["format"]["name"] == "run_check")
+        for absent in ("Gym", "Stewards"):
+            self.assertNotIn(absent, review["input"])
+        df.check_links(markdown, df.allowed_links(sel, facts))
+
+    def test_no_gym_section_on_other_days(self):
+        for date in ("2026-12-20", "2026-12-22", "2026-12-28", "2027-01-02"):
+            sel, facts, markdown, _ = self.build(date)
+            self.assertNotIn("## Gym", markdown, date)
+            self.assertNotIn(GYM_SOURCE, df.allowed_links(sel, facts), date)
+        self.assertIsNone(df.select(day("2027-12-24"), self.data).gym)  # 2026 dates only
+
+
 class WorkflowTests(unittest.TestCase):
     def setUp(self):
         workflow = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),

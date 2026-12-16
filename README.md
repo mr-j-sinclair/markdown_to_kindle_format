@@ -631,12 +631,24 @@ named `blackouts` (Birthday break 9-16 November 2026, Christmas & New Year
 
 - On a break day the document is still sent, but holds only a stock notice
   naming the break and the return date ("Back on Tuesday 17 November"),
-  the weather and the Flag of the Day. Trains, Research Fact, AI
+  the weather and the Flag of the Day (plus the Stewards on Duty and Gym
+  sections when they apply). Trains, Research Fact, AI
   Engineering, UK vs Jamaica and their fetches and model calls are skipped.
 - Sundays inside a break are break days too: the Sunday Reading pauses
   and resumes the next reading Sunday.
 - Add or change future dates only: editing a past break re-times every
   later Sunday Reading.
+
+**Gym closures.** The same file's optional `gym` key holds The Gym Group's
+festive closures (`closures`, quoted `"YYYY-MM-DD HH:MM"` London times) and
+the dates it keeps normal hours (`normal_hours`). When the gym is closed
+today or tomorrow, or a listed normal-hours date is today or tomorrow, the
+document opens with a code-built "Gym" section (after the break notice and
+any Stewards section) saying when it closes and reopens, linked to the
+source page; call C does not review it. The dates are for 2026 only: each
+December, replace them (and `label`) from
+[the festive opening times page](https://support.thegymgroup.com/support/solutions/articles/44002572579-festive-opening-times),
+as the times change every year.
 
 ### Stewards on duty (added 2026-11-20)
 

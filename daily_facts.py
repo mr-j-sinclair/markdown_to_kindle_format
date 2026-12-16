@@ -53,7 +53,12 @@ reading's committed chapter text.
 On a study-break day from daily_facts_data/calendar.yaml (England bank
 holidays, Easter, named blackouts and pauses, as in the ISLP / Udemy course
 calendars) the document has only a stock break notice, the weather and the
-flag, and the Sunday Reading pauses, resuming where it left off.
+flag (plus the Stewards and Gym sections below when they apply), and the
+Sunday Reading pauses, resuming where it left off.
+
+The same file's optional `gym` key lists The Gym Group's festive closures
+(one year's dates, replaced each December); a code-built "Gym" section says
+when the gym is closed today or tomorrow and when it reopens.
 
 A failed source or model call degrades only its own section ("Unavailable
 today: ...") and is listed in the warning box; nothing is fabricated. The
@@ -222,7 +227,8 @@ def _as_date(value) -> datetime.date:
 def load_calendar(path: str) -> dict:
     """calendar.yaml (the ISLP / Udemy course calendar's shape), validated:
     {"breaks": [(name, start, end)] (blackouts, then pauses), "easter_break",
-    "bank_holidays" (a holidays.UK mapping, or None)}. Raises ValueError."""
+    "bank_holidays" (a holidays.UK mapping, or None), "gym" (load_gym(), or
+    None)}. Raises ValueError."""
     with open(path, encoding="utf-8") as f:
         raw = yaml.safe_load(f)
     bank = raw.get("bank_holidays", "england")
@@ -237,7 +243,8 @@ def load_calendar(path: str) -> dict:
             raise ValueError(f"calendar: bad break {item!r}")
         breaks.append((name, start, end))
     return {"breaks": breaks, "easter_break": raw.get("easter_break", True),
-            "bank_holidays": holidays.UK(subdiv="ENG") if bank == "england" else None}
+            "bank_holidays": holidays.UK(subdiv="ENG") if bank == "england" else None,
+            "gym": load_gym(raw.get("gym"))}
 
 
 def break_name(date: datetime.date, calendar: dict):
@@ -265,6 +272,115 @@ def break_for(date: datetime.date, calendar: dict):
     raise ValueError(f"calendar: no day without a break within 400 days of {date}")
 
 
+# ---------- gym festive hours ----------
+
+_GYM_TIME_RE = re.compile(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}")
+_GYM_SOURCE_RE = re.compile(r"https://[^\s()<>\[\]]+")
+
+
+def _gym_time(value, what: str) -> datetime.datetime:
+    """A quoted "YYYY-MM-DD HH:MM" string -> a naive London local time."""
+    if isinstance(value, str) and _GYM_TIME_RE.fullmatch(value):
+        try:
+            return datetime.datetime.strptime(value, "%Y-%m-%d %H:%M")
+        except ValueError:
+            pass
+    raise ValueError(f"calendar: gym {what} must be a quoted 'YYYY-MM-DD HH:MM' time, not {value!r}")
+
+
+def load_gym(raw):
+    """calendar.yaml's optional `gym` key, validated: {"name", "label",
+    "source", "closures" [(closes, reopens)] in order, "normal_hours"
+    {date: note}}; None when absent or empty. Raises ValueError."""
+    if not raw:
+        return None
+    if not isinstance(raw, dict):
+        raise ValueError("calendar: gym must be a mapping")
+    source = raw.get("source")
+    if not isinstance(source, str) or not _GYM_SOURCE_RE.fullmatch(source) or not urllib.parse.urlsplit(source).hostname:
+        raise ValueError(f"calendar: gym source must be an https URL, not {source!r}")
+    closures = []
+    for item in raw.get("closures") or []:
+        if not isinstance(item, dict):
+            raise ValueError(f"calendar: bad gym closure {item!r}")
+        closes, reopens = _gym_time(item.get("closes"), "closes"), _gym_time(item.get("reopens"), "reopens")
+        if closes >= reopens:
+            raise ValueError(f"calendar: gym closure must close before it reopens: {item!r}")
+        closures.append((closes, reopens))
+    closures.sort()
+    for (_, earlier_reopens), (later_closes, _) in zip(closures, closures[1:]):
+        if later_closes < earlier_reopens:
+            raise ValueError(f"calendar: gym closures overlap at {later_closes:%Y-%m-%d %H:%M}")
+    normal = {}
+    for item in raw.get("normal_hours") or []:
+        date = item.get("date") if isinstance(item, dict) else None
+        if not isinstance(date, datetime.date) or isinstance(date, datetime.datetime):
+            raise ValueError(f"calendar: bad gym normal_hours entry {item!r}")
+        if date in normal:
+            raise ValueError(f"calendar: duplicate gym normal_hours date {date}")
+        start = datetime.datetime.combine(date, datetime.time())
+        if any(closes < start + datetime.timedelta(days=1) and reopens > start for closes, reopens in closures):
+            raise ValueError(f"calendar: gym normal_hours date {date} falls inside a closure")
+        normal[date] = _rota_text(item.get("note"), "gym note", "calendar")
+    return {"name": _rota_text(raw.get("name"), "gym name", "calendar"),
+            "label": _rota_text(raw.get("label"), "gym label", "calendar"),
+            "source": source, "closures": closures, "normal_hours": normal}
+
+
+def _gym_clock(moment: datetime.datetime) -> str:
+    """"8 am", "4:30 pm"."""
+    minutes = f":{moment:%M}" if moment.minute else ""
+    return f"{moment.hour % 12 or 12}{minutes} {'am' if moment.hour < 12 else 'pm'}"
+
+
+def _gym_reopens(reopens: datetime.datetime, date: datetime.date) -> str:
+    when = ("today" if reopens.date() == date else "tomorrow" if reopens.date() == date + datetime.timedelta(days=1)
+            else f"on {reopens:%A} {reopens.day} {reopens:%B}")
+    if reopens.time() == datetime.time(0, 0):  # reopens at midnight: open all that day
+        return f"Reopens {when}."
+    return f"Reopens {when} at {_gym_clock(reopens)}." if when in ("today", "tomorrow") \
+        else f"Reopens at {_gym_clock(reopens)} {when}."
+
+
+def gym_for(date: datetime.date, gym):
+    """What the reader of `date`'s document needs to know about the gym today
+    and tomorrow: {"name", "label", "source", "lines"}, or None when nothing
+    applies. Pure: built from the closure boundaries, never the clock. Each
+    closure gives one line per day it touches, then when it reopens (left
+    out when "Closed until ..." already says so). Today's lines come before
+    tomorrow's; a reopening line follows its closure's last day line."""
+    if not gym:
+        return None
+    days = ((date, "today"), (date + datetime.timedelta(days=1), "tomorrow"))
+    lines = []  # (day index: 0 today, 1 tomorrow, text), stably sorted by day below
+    for closes, reopens in gym["closures"]:
+        touched = stated = False
+        for i, (d, word) in enumerate(days):
+            start = datetime.datetime.combine(d, datetime.time())
+            end = start + datetime.timedelta(days=1)
+            if closes >= end or reopens <= start:
+                continue
+            if closes <= start and reopens >= end:
+                lines.append((i, f"Closed all day {word}."))
+            elif closes > start and reopens >= end:
+                lines.append((i, f"Closes early {word} at {_gym_clock(closes)}."))
+            elif closes > start:
+                lines.append((i, f"Closed {word} from {_gym_clock(closes)} to {_gym_clock(reopens)}."))
+                stated = True
+            elif not touched:  # closed since midnight; after a closed today, "Reopens tomorrow" says it
+                lines.append((i, f"Closed until {_gym_clock(reopens)} {word}."))
+                stated = True
+            touched, last = True, i
+        if touched and not stated:
+            lines.append((last, _gym_reopens(reopens, date)))
+    lines += [(i, f"Normal opening hours {word} ({gym['normal_hours'][d]}).")
+              for i, (d, word) in enumerate(days) if d in gym["normal_hours"]]
+    if not lines:
+        return None
+    return {"name": gym["name"], "label": gym["label"], "source": gym["source"],
+            "lines": [text for _, text in sorted(lines, key=lambda line: line[0])]}
+
+
 # ---------- stewards rota ----------
 
 STEWARDS_REMINDER_DAYS = 14    # ask for the next rota this many days before the one on file ends
@@ -284,12 +400,12 @@ class _UniqueKeyLoader(yaml.SafeLoader):
         return super().construct_mapping(node, deep=deep)
 
 
-def _rota_text(value, what: str) -> str:
+def _rota_text(value, what: str, source: str = "stewards rota") -> str:
     """A non-empty one-line plain-text rota value (names, notes): no links or
     Markdown, as it is rendered as-is."""
     text = value.strip() if isinstance(value, str) else ""
     if not text or "\n" in text or "\r" in text or _ROTA_TEXT_RE.search(text):
-        raise ValueError(f"stewards rota: bad {what} {value!r}")
+        raise ValueError(f"{source}: bad {what} {value!r}")
     return text
 
 
@@ -403,7 +519,9 @@ class Selection:
     country_fact: dict      # one country_facts.json entry, for both countries
     sunday: dict = None     # sunday_reading(); None on other days (AI Engineering instead)
     on_break: dict = None   # break_for(); a break day has only the notice, the weather and the flag
+                            # (plus the stewards and gym sections when set)
     stewards: dict = None   # stewards_for(); Sundays only, break Sundays included
+    gym: dict = None        # gym_for(); only near a listed closure or normal-hours date, break days included
 
 
 def select(date: datetime.date, data: dict) -> Selection:
@@ -421,6 +539,7 @@ def select(date: datetime.date, data: dict) -> Selection:
         sunday=sunday_reading(date, data["sunday"], data["calendar"]),
         on_break=break_for(date, data["calendar"]),
         stewards=stewards_for(date, data["stewards"]),
+        gym=gym_for(date, data["calendar"]["gym"]),
     )
 
 
@@ -2122,7 +2241,7 @@ def gather(sel: Selection, data: dict, recent_topics: list, client=None) -> Fact
     if facts.weather:  # call E failing still leaves the code-built sentence
         facts.weather_text = _llm(lambda: write_weather(facts.weather, client=client),
                                   facts, "Weather writer (call E)")
-    if not sel.on_break:  # a break day has only the notice, the weather and the flag
+    if not sel.on_break:  # a break day fetches only the weather and the flag (its other sections are code-built)
         facts.windrush = _soft(lambda: windrush_status(sel.date), facts, "Windrush line status")
         if facts.windrush and facts.windrush["dropped"]:
             facts.warn(f"{facts.windrush['dropped']} TfL Windrush notice(s) left out (missing, malformed "
@@ -2570,6 +2689,14 @@ def _stewards_section(sel: Selection) -> str:
     return "\n".join(lines)
 
 
+def _gym_section(sel: Selection) -> str:
+    """The gym's closures today and tomorrow from calendar.yaml: code-built,
+    no model; its only link is the committed source page."""
+    g = sel.gym
+    return "\n".join(["## Gym", "", f"**{g['name']} — {g['label']}**", "", " ".join(g["lines"]), "",
+                      f"Source: [{g['name']} opening times]({g['source']})"])
+
+
 def render_sections(sel: Selection, facts: Facts) -> dict:
     """{call C section key: rendered section}, in document order."""
     if sel.on_break:
@@ -2585,20 +2712,22 @@ def render_sections(sel: Selection, facts: Facts) -> dict:
     }
 
 
-def render_body(sel: Selection, facts: Facts, reviewer_notes: dict = None, stewards: bool = True) -> str:
+def render_body(sel: Selection, facts: Facts, reviewer_notes: dict = None, notices: bool = True) -> str:
     """The sections. reviewer_notes ({section key: [disagreement]}) adds
     call C's disagreements after the section's sourced content, which is
-    unchanged; unavailable sections get none. stewards adds the Sunday
-    Stewards on Duty section (first, or after a break notice); call C's
-    copy leaves it out, as it is the user's own rota, not a sourced claim."""
+    unchanged; unavailable sections get none. notices adds the Sunday
+    Stewards on Duty and the Gym sections (first, or after a break notice);
+    call C's copy leaves them out, as they render the user's own manually
+    checked committed schedules deterministically, not sourced claims."""
     parts = []
     for key, text in render_sections(sel, facts).items():
         if _UNAVAILABLE not in text:
             text += "".join(f"\n\n{_reviewer_note(d['note'], d['url'])}"
                             for d in (reviewer_notes or {}).get(key, []))
         parts.append(text)
-    if stewards and sel.stewards:
-        parts.insert(1 if sel.on_break else 0, _stewards_section(sel))
+    if notices:
+        at = 1 if sel.on_break else 0
+        parts[at:at] = ([_stewards_section(sel)] if sel.stewards else []) + ([_gym_section(sel)] if sel.gym else [])
     return "\n\n".join(parts)
 
 
@@ -2653,6 +2782,8 @@ def allowed_links(sel: Selection, facts: Facts, disagreements: list = ()) -> set
         allowed.add(sel.sunday["source"]["url"])
     if facts.sunday_wiki:
         allowed.add(facts.sunday_wiki.url)
+    if sel.gym:
+        allowed.add(sel.gym["source"])
     allowed.update(d["url"] for d in disagreements)
     return allowed
 
@@ -2672,11 +2803,11 @@ def check_links(document: str, allowed: set) -> None:
 def build_document(sel: Selection, facts: Facts, client=None):
     """Return (markdown, warnings, disagreements) with the run-check box under
     the title. Call C reviews the body without reviewer notes or the
-    stewards section; its disagreements with sourced claims are then added
+    stewards and gym sections; its disagreements with sourced claims are then added
     under their sections and are not counted as warnings. Raises
     UnsafeDocumentError if the final document links anywhere code did not
     put a link."""
-    body = render_body(sel, facts, stewards=False)
+    body = render_body(sel, facts, notices=False)
     sections = render_sections(sel, facts)
     review = _llm(lambda: review_document(assemble(sel.date, "", body), facts.diagnostics, client=client,
                                           sections=sections),
@@ -2727,7 +2858,8 @@ def state_record(sel: Selection, facts: Facts, warnings: list, disagreements: li
     return {
         "at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
         "country": sel.country["cca3"],
-        # A break day publishes only the notice, the weather and the flag.
+        # A break day publishes no study sections: only the notice, the weather, the flag
+        # and any Stewards / Gym section (none of which is recorded here).
         "break": sel.on_break["name"] if sel.on_break else None,
         "research_title": None if sel.on_break else sel.research["wikipedia_title"],
         "ai_theme": None if sel.sunday or sel.on_break else sel.ai_theme["name"],
