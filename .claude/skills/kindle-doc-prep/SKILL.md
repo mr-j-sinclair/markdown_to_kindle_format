@@ -261,6 +261,16 @@ plain `curl` gets no content, so use headless Playwright, no login needed):
 - Load with `waitUntil: 'domcontentloaded'`, then wait ~10 s. Text:
   `document.body.innerText` (drop the page chrome: "Log in", sidebar,
   "ChatGPT is AI..."). Get link targets from `a.href`; strip `utm_source`.
+- **Defaults win (colour and theme):** capture in whatever theme the
+  page loads with. The Mac's signed-in Chrome is usually Dark mode;
+  headless/cloud browsers usually give Light mode. Either is fine. Never
+  change ChatGPT's or the browser's appearance settings, set
+  `colorScheme`/`emulateMedia`, inject CSS, or invert/re-theme a capture.
+  Keep every capture and downloaded image in its natural colour. Never
+  greyscale, desaturate or make it monochrome. "Greyscale-safe" checks
+  elsewhere in this skill mean *inspect* legibility only; if colour alone
+  carries meaning, add a text key in the caption beside the image and
+  leave the image unchanged.
 - Charts are SVG `data:` images inside HTML cards whose titles sit outside
   the image, so capture the whole card (closest ancestor with a border),
   not the `<img>` (an exception to "never re-screenshot" above: the card
