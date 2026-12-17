@@ -2923,6 +2923,61 @@
       "warnings": [
         "Thameslink source date is 17 October 2026, not the stated 17 December 2026."
       ]
+    },
+    "2026-12-18": {
+      "ai_search_actions": {
+        "open_page": 1,
+        "search": 1
+      },
+      "ai_sources": [
+        {
+          "model_attribution": "The paper models human review as a congestible queue and derives a threshold that rises with backlog and falls with worsening model reliability, under stated assumptions.",
+          "url": "https://arxiv.org/abs/2601.22295"
+        },
+        {
+          "model_attribution": "Google’s People + AI Guidebook recommends identifying AI errors and providing users with paths forward when failures occur.",
+          "url": "https://pair.withgoogle.com/guidebook-v2/chapter/errors-failing/"
+        }
+      ],
+      "ai_theme": "Human-in-the-loop systems",
+      "ai_topic": "Queue-Aware Human Escalation",
+      "at": "2026-12-17T08:58:50+00:00",
+      "break": null,
+      "country": "KOR",
+      "country_fact": "women-in-parliament",
+      "country_fact_compared": [
+        true,
+        ""
+      ],
+      "country_fact_search_actions": {
+        "search": 1
+      },
+      "country_fact_sources": {
+        "Jamaica": {
+          "model_attribution": "Historical data lists 30.2% for 2025-09; 19 women among 63 current members.",
+          "org": "Inter-Parliamentary Union",
+          "tier": 1,
+          "unit_note": "Percentage of House of Representatives seats held by women; latest entry September 2025.",
+          "url": "https://data.ipu.org/parliament/JM/JM-LC01/",
+          "via": "search"
+        },
+        "UK": {
+          "model_attribution": "Historical data lists 41.1% for 2026-10.",
+          "org": "Inter-Parliamentary Union",
+          "tier": 1,
+          "unit_note": "Percentage of House of Commons seats held by women; latest entry October 2026.",
+          "url": "https://data.ipu.org/parliament/gb/GB-LC01/data-on-women/",
+          "via": "search"
+        }
+      },
+      "research_title": "Prion",
+      "reviewer_disagreements": [],
+      "sunday_reading": null,
+      "thameslink_search_actions": {
+        "search": 1
+      },
+      "thameslink_status": "disruption",
+      "warnings": []
     }
   }
 }
