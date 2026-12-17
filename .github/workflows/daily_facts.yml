@@ -44,9 +44,6 @@ jobs:
     runs-on: ubuntu-24.04   # pinned: ubuntu-latest moves to Ubuntu 26 from 2026-10-19
     timeout-minutes: 30
     env:
-      MD_TO_KINDLE_SENDER_EMAIL: ${{ secrets.MD_TO_KINDLE_SENDER_EMAIL }}
-      MD_TO_KINDLE_DEST_EMAIL: ${{ secrets.MD_TO_KINDLE_DEST_EMAIL }}
-      MD_TO_KINDLE_APP_PASSWORD: ${{ secrets.MD_TO_KINDLE_APP_PASSWORD }}
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       # No OS keyring on the runner; make keyring return nothing so
       # kindle_delivery falls back to MD_TO_KINDLE_APP_PASSWORD.
@@ -85,8 +82,13 @@ jobs:
           python daily_facts.py "${args[@]}"
 
       - name: Deliver the document
+        id: deliver  # outputs.delivered=true once a new delivery is recorded on daily-facts-state
         if: ${{ !inputs.preview }}
         env:
+          # Gmail secrets only in the step that sends (not job-wide).
+          MD_TO_KINDLE_SENDER_EMAIL: ${{ secrets.MD_TO_KINDLE_SENDER_EMAIL }}
+          MD_TO_KINDLE_DEST_EMAIL: ${{ secrets.MD_TO_KINDLE_DEST_EMAIL }}
+          MD_TO_KINDLE_APP_PASSWORD: ${{ secrets.MD_TO_KINDLE_APP_PASSWORD }}
           # Passed via env, not interpolated into the script, so the input
           # can't inject shell. Empty on scheduled runs (= London tomorrow).
           TARGET_DATE: ${{ inputs.date }}
@@ -102,13 +104,18 @@ jobs:
           git -C state add daily_facts_state.json
           git -C state commit -q -m "Record delivered Daily Facts"
           for attempt in 1 2 3; do
-            if git -C state push -q origin HEAD:daily-facts-state; then exit 0; fi
+            if git -C state push -q origin HEAD:daily-facts-state; then
+              echo "delivered=true" >> "$GITHUB_OUTPUT" \
+                || echo "::warning::Could not record podcast delivery signal."
+              exit 0
+            fi
             git -C state pull -q --rebase origin daily-facts-state
           done
           echo "::error::Daily Facts was sent but its state could not be pushed; a rerun may send a duplicate."
           exit 1
 
       - name: Upload generated files
+        id: upload
         if: always()
         uses: actions/upload-artifact@v7
         with:
@@ -118,3 +125,17 @@ jobs:
             outputs/daily_facts_*.epub
           retention-days: 14
           if-no-files-found: ignore
+
+      # Wake the podcast after a new recorded delivery. Optional and never changes this
+      # job's result: the script re-checks (preview, artifact) and only warns on a
+      # missing token or a failed dispatch.
+      - name: Wake the podcast workflow (optional)
+        if: ${{ always() && !inputs.preview && steps.deliver.outputs.delivered == 'true' }}
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ secrets.PODCAST_DISPATCH_TOKEN }}
+          DELIVERED: ${{ steps.deliver.outputs.delivered }}
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
+          PREVIEW: ${{ inputs.preview }}
+        run: bash scripts/podcast_dispatch.sh "$DELIVERED" "$ARTIFACT_ID" "$PREVIEW"
