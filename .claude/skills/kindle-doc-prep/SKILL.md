@@ -168,14 +168,33 @@ place brackets, ring points or annotate numbers precisely.
   find an existing illustration that teaches better than one you'd draw.
   Link each source beside the claim it supports, and credit images. Not
   needed for a self-contained maths explanation.
-- **Podcast-bound readings only** (ISLP and Udemy course readings, which
-  `personal_podcast_education` narrates): give each image distinct,
-  descriptive alt text and put the caption in its own wholly italic
-  paragraph after it. The narrator speaks the caption and may skip the
-  picture, so the caption and text must carry the point. More than six
-  PNG/JPEG images in one reading makes it interpret *none* of them
-  (Mermaid and text diagrams don't count). Other Kindle documents have no
-  such limit.
+- **Every delivered document is podcast-bound** (ISLP, Udemy and every
+  Kindle Outbox send unless it opts out with `podcast: false`).
+  `personal_podcast_education` pairs the Markdown's images with the EPUB's
+  by count, order and alt text, then a third voice (Emma) explains each
+  one Claude judges a substantive figure. **Any pairing doubt silences
+  every figure explanation in the document** (narration and captions
+  continue), so for each image (Mermaid and text diagrams don't count):
+    - put it in its own paragraph as `![alt](path)`, never inside a table
+      cell or as raw HTML `<img>` (those reach the EPUB but not the
+      podcast's parser);
+    - give it unique, non-blank, plain-text alt text: no `**`, backticks
+      or links (the EPUB keeps them literally, the parser strips them);
+    - PNG or JPEG only, at most 5 MB each and 24 per document (sent to
+      Claude up to six per call).
+  In authored documents, also put a caption in its own wholly italic
+  paragraph after the image; the narrator speaks captions, so caption and
+  text must carry the point even if interpretation fails. Reproduced
+  sources get no invented captions.
+- **Podcast preflight** (Mac, after the `--no-send-to-kindle` preview):
+  `uv run --project ~/code/personal_podcast_education python
+  scripts/check_podcast_figures.py inputs/<name>.md <preview>.epub`.
+  It runs the podcast's own pairing (no Claude call); `ok: N figure(s)
+  paired` must match the image count. On failure, fix the Markdown (alt text,
+  placement) and recheck before the real send. If the cause is in a
+  faithful reproduction you can't change (over 24 images), send it
+  anyway and tell the user its figures won't be explained. Skip in cloud
+  sessions (no podcast repo).
 
 Worked example: the log-scale pair (adapt, don't copy). Render it, view the
 PNG with Read, and embed it:
@@ -234,9 +253,10 @@ fig.tight_layout(); fig.savefig("log_vs_linear.png")
 
 ### Shared ChatGPT links (`chatgpt.com/s/...`, `/share/...`)
 
-Reproduced source: text verbatim, its own visuals kept. Worked 2026-12-16
-in a cloud session (chatgpt.com allowed in the environment; plain `curl`
-gets no content, so use headless Playwright, no login needed):
+Reproduced source: text verbatim, its own visuals kept. On the Mac, load
+the share in your own claude-in-chrome tab (never Playwright there). Worked
+2026-12-16 in a cloud session (chatgpt.com allowed in the environment;
+plain `curl` gets no content, so use headless Playwright, no login needed):
 
 - Load with `waitUntil: 'domcontentloaded'`, then wait ~10 s. Text:
   `document.body.innerText` (drop the page chrome: "Log in", sidebar,
@@ -254,6 +274,10 @@ gets no content, so use headless Playwright, no login needed):
   embed 2–3 states (start, middle, end) under a one-line italic note
   saying they're captured slider positions.
 - View every crop with Read before writing the Markdown.
+- Multiple images: embed every captured card in source order, one
+  `![alt](path)` paragraph each, alt = the card's own visible title in
+  plain text. If two cards share a title, add " (2)", " (3)". Then run
+  the podcast preflight above; `ok` must count every image.
 
 ## Linked social posts and articles
 
