@@ -28,7 +28,7 @@ Process supplied email files sequentially in the user’s listed order. Complete
 
 ## Procedure
 
-For ChatGPT links (`chatgpt.com/s/…` or `/share/…`), follow [Shared ChatGPT links](references/preparation.md#shared-chatgpt-links). Prefer the supplied rendered share for its visuals. No separate Markdown export is needed.
+For ChatGPT links (`chatgpt.com/s/…` or `/share/…`), follow [Shared ChatGPT links](references/preparation.md#shared-chatgpt-links). Prefer the supplied rendered share for its visuals. No separate Markdown export is needed. For illustrated shares, run the guide’s podcast pairing check on the preview and confirm all three archive files after delivery.
 
 1. Identify the source. For a document just written in `inputs/`, inspect modification times and its title; ask only if genuinely ambiguous.
 2. Read [Preparation](references/preparation.md) before preparation decisions. For service sheets/notices also read [Order of Service](references/order-of-service.md). For last/latest N LinkedIn posts, read [LinkedIn](references/linkedin.md); Saved posts is the default, N defaults to 3. For saved articles and posts with video, follow section c2 of that guide for captions, automatic local transcription when needed and summary-only output within the same EPUB.

@@ -56,6 +56,10 @@
 - Do not assume every source grants reuse permissions merely because it is freely accessible or intended for personal reading. Personal use is the task context, not an unconditional override of source permissions or governing requirements.
 - If an actual restriction prevents full-text conversion, explain the specific limitation before sending anything. Never silently replace the source with a summary, send an unsolicited summary, or report the original request as complete. Where applicable, offer to convert a copy supplied by the user.
 
+## Shared ChatGPT figures
+
+Follow the figure checks in the kindle-prep shared-link guide. Verify the Markdown and delivered EPUB as a pair, including the archived EPUB and source hash. Report any podcast limitation separately from Kindle acceptance. Never drop a figure to fit a model request.
+
 ## Diagrams and verification
 
 - For Kindle requests, use the existing repository `kindle-prep` workflow. For interactive comparisons, embed labelled PNG panels for the key states, splitting them into separate images when needed for legibility. Check that the comparison works without tapping, hovering or relying on colour.
