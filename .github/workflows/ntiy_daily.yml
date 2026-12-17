@@ -28,9 +28,6 @@ jobs:
     runs-on: ubuntu-24.04   # pinned: ubuntu-latest moves to Ubuntu 26 from 2026-10-19
     timeout-minutes: 20
     env:
-      MD_TO_KINDLE_SENDER_EMAIL: ${{ secrets.MD_TO_KINDLE_SENDER_EMAIL }}
-      MD_TO_KINDLE_DEST_EMAIL: ${{ secrets.MD_TO_KINDLE_DEST_EMAIL }}
-      MD_TO_KINDLE_APP_PASSWORD: ${{ secrets.MD_TO_KINDLE_APP_PASSWORD }}
       # No OS keyring on the runner; make keyring return nothing so
       # kindle_delivery falls back to MD_TO_KINDLE_APP_PASSWORD.
       PYTHON_KEYRING_BACKEND: keyring.backends.null.Keyring
@@ -58,6 +55,11 @@ jobs:
 
       - name: Deliver unseen episodes
         if: ${{ !inputs.preview }}
+        env:
+          # Gmail secrets only in the step that sends (not job-wide).
+          MD_TO_KINDLE_SENDER_EMAIL: ${{ secrets.MD_TO_KINDLE_SENDER_EMAIL }}
+          MD_TO_KINDLE_DEST_EMAIL: ${{ secrets.MD_TO_KINDLE_DEST_EMAIL }}
+          MD_TO_KINDLE_APP_PASSWORD: ${{ secrets.MD_TO_KINDLE_APP_PASSWORD }}
         run: |
           git -C state config user.name "github-actions[bot]"
           git -C state config user.email "41898282+github-actions[bot]@users.noreply.github.com"
