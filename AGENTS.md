@@ -86,7 +86,7 @@ Follow the figure checks in the kindle-prep shared-link guide. Verify the Markdo
 
 - All delivery logic belongs in `kindle_delivery.py`. Never print, log, hardcode, or write the Gmail App Password. Sender/destination are configured through environment variables, credentials through the existing Keychain/environment mechanism.
 - Treat `CLAUDE.md`, `.claude/`, and Claude's external memory as read-only. Codex owns this file and `.agents/skills/kindle-prep/`; do not adopt Claude-specific commit/push automation or tool names.
-- Do not create branches, commits, tags, or pushes unless the user explicitly requests them.
+- Create branches or tags only when the user explicitly requests them.
 - After editing `load_markdown()` or preprocessing, run `.venv/bin/python3 -m unittest discover -s tests`, reconvert representative ordered-list, timestamp, and Mermaid inputs with sending disabled, and inspect EPUB XHTML.
 - Runtime/source/dependency changes warrant a converted summary document with sending disabled; instruction-only changes need a chat reply.
 - Automation state stays on its own branch: `ntiy-state` or `daily-facts-state`, never `main`. NTIY keeps episode wording verbatim; Daily Facts prose must be grounded in supplied/search evidence, with code-owned numbers/tables/years and validated links.
