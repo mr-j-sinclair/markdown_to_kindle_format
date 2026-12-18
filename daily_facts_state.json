@@ -2978,6 +2978,59 @@
       },
       "thameslink_status": "disruption",
       "warnings": []
+    },
+    "2026-12-19": {
+      "ai_search_actions": {
+        "open_page": 1,
+        "search": 1
+      },
+      "ai_sources": [
+        {
+          "model_attribution": "The paper describes Glance’s three actions, its teacher-forced scoring probe, the value-of-information rule for deciding when to probe, and the reported comparison with a gain-based router.",
+          "url": "https://arxiv.org/abs/2612.21516"
+        },
+        {
+          "model_attribution": "The paper defines cascading as sequential model use with a stopping decision and explains the role of post-hoc quality estimation.",
+          "url": "https://files.sri.inf.ethz.ch/website/papers/dekoninck2024cascaderouting.pdf#page=6"
+        }
+      ],
+      "ai_theme": "Model routing and cost",
+      "ai_topic": "Value-of-Information Probes",
+      "at": "2026-12-18T08:57:28+00:00",
+      "break": null,
+      "country": "NIC",
+      "country_fact": "alcohol",
+      "country_fact_compared": [
+        true,
+        ""
+      ],
+      "country_fact_search_actions": {},
+      "country_fact_sources": {
+        "Jamaica": {
+          "org": "WHO",
+          "url": "https://www.who.int/data/gho/data/indicators/indicator-details/GHO/total-(recorded-unrecorded)-alcohol-per-capita-(15-)-consumption",
+          "via": "api"
+        },
+        "UK": {
+          "org": "WHO",
+          "url": "https://www.who.int/data/gho/data/indicators/indicator-details/GHO/total-(recorded-unrecorded)-alcohol-per-capita-(15-)-consumption",
+          "via": "api"
+        }
+      },
+      "research_title": "Neural network (machine learning)",
+      "reviewer_disagreements": [],
+      "sunday_reading": null,
+      "thameslink_search_actions": {
+        "open_page": 2,
+        "search": 1
+      },
+      "thameslink_status": "disruption",
+      "warnings": [
+        "Population data timed out, so the flag section has no population or UK comparison figures.",
+        "Population unavailable (World Bank SP.POP.TOTL: TimeoutError).",
+        "Land area comparison uses 2023, the latest year both countries have.",
+        "Land area latest World Bank year shared with the UK is 2023."
+      ]
     }
   }
 }
