@@ -3031,6 +3031,51 @@
         "Land area comparison uses 2023, the latest year both countries have.",
         "Land area latest World Bank year shared with the UK is 2023."
       ]
+    },
+    "2026-12-20": {
+      "ai_search_actions": {},
+      "ai_sources": [],
+      "ai_theme": null,
+      "ai_topic": null,
+      "at": "2026-12-19T08:44:57+00:00",
+      "break": null,
+      "country": "POL",
+      "country_fact": "under-five-mortality",
+      "country_fact_compared": [
+        true,
+        ""
+      ],
+      "country_fact_search_actions": {
+        "search": 1
+      },
+      "country_fact_sources": {
+        "Jamaica": {
+          "model_attribution": "The Jamaica profile reports an under-five mortality rate of 17.8 deaths per 1,000 live births in 2024.",
+          "org": "UNICEF",
+          "tier": 1,
+          "unit_note": "Deaths before age five per 1,000 live births.",
+          "url": "https://data.unicef.org/country/jam/",
+          "via": "search"
+        },
+        "UK": {
+          "model_attribution": "The United Kingdom profile reports an under-five mortality rate of 4.7 deaths per 1,000 live births in 2024.",
+          "org": "UNICEF",
+          "tier": 1,
+          "unit_note": "Deaths before age five per 1,000 live births.",
+          "url": "https://data.unicef.org/country/gbr/",
+          "via": "search"
+        }
+      },
+      "research_title": "Peter principle",
+      "reviewer_disagreements": [],
+      "sunday_reading": "Sirach 11–12",
+      "thameslink_search_actions": {
+        "search": 1
+      },
+      "thameslink_status": "disruption",
+      "warnings": [
+        "Land area unavailable (World Bank AG.LND.TOTL.K2: TimeoutError)."
+      ]
     }
   }
 }
